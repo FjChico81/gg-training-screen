@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.67</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.68</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -1204,7 +1204,15 @@ body:has(#history.showing-stats:not(.hidden))>header,
 #history.showing-stats #historyViewChoices{margin:0}
 #history.showing-stats #historyStatsTab{padding:6px 10px}
 #historyStatsSections.history-view-choices{margin:0}
-#historyStatsSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#historyStatsSections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#weeklyTrainingNav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+#weeklyTrainingNav button{min-height:44px;margin:0}
+#weeklyTrainingCards.stats-periods{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.weekly-training-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px;margin:8px 0 0}
+.weekly-training-metrics dt{font-size:.8rem;font-weight:700}
+.weekly-training-metrics dd{font-size:1rem;font-weight:800;margin:2px 0 0}
+.weekly-training-metrics dd.small{font-size:.75rem;font-weight:500}
+#weeklyTrainingPanel>p{margin:10px 0 0}
 #historyStats .stats-filters label{margin:0;font-size:.9rem;min-width:0}
 #historyStats .stats-filters select{width:100%;min-width:0;font-size:.95rem;padding-inline:8px}
 #historyStatsPeriod button,#historyStatsSections button{padding:6px 10px}
@@ -1649,10 +1657,19 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 </div>
 <div id="historyStats" class="hidden">
  <div id="historyStatsSections" class="history-view-choices" role="group" aria-label="Sección de estadísticas">
-  <button id="historyActivityTab" type="button" aria-pressed="true" aria-controls="historyActivityPanel">Actividad</button>
+  <button id="historyWeeklyTab" type="button" aria-pressed="true" aria-controls="weeklyTrainingPanel">Resumen semanal</button>
+  <button id="historyActivityTab" type="button" aria-pressed="false" aria-controls="historyActivityPanel">Actividad</button>
   <button id="historyProgressTab" type="button" aria-pressed="false" aria-controls="historyProgressPanel">Por ejercicio</button>
  </div>
- <section id="historyActivityPanel" class="stats-panel" aria-labelledby="historyActivityTab">
+ <section id="weeklyTrainingPanel" class="stats-panel" aria-labelledby="historyWeeklyTab">
+  <div id="weeklyTrainingNav">
+   <button id="weeklyTrainingPrevious" class="alt" type="button">‹ Más antigua</button>
+   <button id="weeklyTrainingNext" class="alt" type="button" disabled>Más reciente ›</button>
+  </div>
+  <div id="weeklyTrainingCards" class="stats-periods" aria-live="polite"></div>
+  <p class="muted small">El cardio suma los tiempos registrados en fases de trabajo o en actividades de Garmin. Una sesión híbrida puede contar también como fuerza y aportar minutos de cardio.</p>
+ </section>
+ <section id="historyActivityPanel" class="stats-panel hidden" aria-labelledby="historyActivityTab">
   <div id="historyStatsPeriod" class="history-view-choices" role="group" aria-label="Periodo de actividad">
    <button type="button" data-period="week" aria-pressed="true">Semana</button>
    <button type="button" data-period="month" aria-pressed="false">Mes</button>
@@ -2823,6 +2840,96 @@ function renderExerciseProgress(timeline){
   body.append(navigation);
  }
 }
+let historyWeekOffset=0;
+const weeklyRpeFormat=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
+const garminWeeklyCardio=/^(?:.*_running|running|.*_cycling|cycling|.*_swimming|swimming|.*_rowing|rowing|.*_walking|walking|hiking|elliptical|stand_up_paddleboarding|ski_erg)$/;
+const weeklyStrengthType=/^(?:strength_training|strength|weight_training|resistance_training)$/;
+const weeklyHybridName=/\b(?:hibrid[oa]s?|hybrid|hyrox|hyatlon)\b/;
+const additionalWeeklyCardio=/\b(?:natacion|nadar|caminata|caminar|eliptica)\b/;
+function weeklyTrainingType(record){
+ if(record.source==='garmin'){
+  const type=String(record.garmin?.type||'').toLowerCase();
+  const cardio=garminWeeklyCardio.test(type);
+  return {strength:weeklyStrengthType.test(type),hybrid:false,cardio,seconds:cardio&&Number.isFinite(record.elapsed)&&record.elapsed>0?record.elapsed:0};
+ }
+
+ const strength=Object.values(record.seriesLog||{}).some(entries=>
+  Array.isArray(entries)&&entries.some(entry=>
+   (Number.isFinite(entry?.reps)&&entry.reps>0)||(Number.isFinite(entry?.weight)&&entry.weight>0)));
+ const snapshot=Array.isArray(record.exerciseSnapshot)&&record.exerciseSnapshot.length?record.exerciseSnapshot:
+  (Array.isArray(record.exerciseNames)?record.exerciseNames.map(label=>({raw:label,block:''})):[]);
+ const rows=hybridRows({...record,exerciseSnapshot:snapshot});
+ const cardioRows=rows.filter(row=>!row.recovery&&hybridCardio.test(row.label));
+ const recordedCardio=cardioRows.filter(row=>row.actualSeconds||row.manualMeters||row.manualValue>0);
+ const title=searchableName(record.name);
+ const reachedCardio=Number.isInteger(record.lastReachedStep)&&cardioRows.some(row=>row.index<record.lastReachedStep);
+ const cardio=Boolean(recordedCardio.length||reachedCardio||cardioRows.length&&!Number.isInteger(record.lastReachedStep)
+   ||!snapshot.length&&(hybridCardio.test(title)||additionalWeeklyCardio.test(title)));
+ const circuitWork=rows.some(row=>!row.recovery&&!hybridCardio.test(row.label)&&row.actualSeconds>0
+  &&/^(?:amrap|for time|circuito|estaciones)\b/i.test(row.block||''));
+ return {strength,hybrid:weeklyHybridName.test(title)||cardio&&(strength||circuitWork),cardio,
+  seconds:recordedCardio.reduce((sum,row)=>sum+row.actualSeconds,0)};
+}
+function weeklyTrainingTotals(entries){
+ const totals={sessions:entries.length,strength:0,hybrid:0,cardio:0,cardioTimed:0,cardioSeconds:0,rated:0,rpeSum:0};
+ for(const {record} of entries){
+  const type=weeklyTrainingType(record);
+  totals.strength+=Number(type.strength);
+  totals.hybrid+=Number(type.hybrid);
+  totals.cardio+=Number(type.cardio);
+  totals.cardioTimed+=Number(type.seconds>0);
+  totals.cardioSeconds+=type.seconds;
+  if(Number.isFinite(record.rpe)&&record.rpe>=1&&record.rpe<=10){
+   totals.rated++;
+   totals.rpeSum+=record.rpe;
+  }
+ }
+ return totals;
+}
+function shiftTrainingWeek(start,weeks){
+ const date=new Date(start);
+ date.setDate(date.getDate()+weeks*7);
+ return date;
+}
+function renderWeeklyTraining(dated,now=new Date()){
+ const [,current]=activityPeriods(now,'week');
+ const start=shiftTrainingWeek(current,historyWeekOffset);
+ const previous=shiftTrainingWeek(start,-1),end=shiftTrainingWeek(start,1);
+ const available=dated.filter(entry=>entry.date<=now);
+ $('weeklyTrainingPrevious').disabled=!available.some(entry=>entry.date<start);
+ $('weeklyTrainingNext').disabled=historyWeekOffset>=0;
+ const content=$('weeklyTrainingCards');
+ const cards=[
+  {label:historyWeekOffset===0?'Esta semana':'Semana seleccionada',from:start,to:end,current:historyWeekOffset===0},
+  {label:'Semana anterior',from:previous,to:start,current:false}
+ ];
+ content.replaceChildren(...cards.map(({label,from,to,current})=>{
+  const totals=weeklyTrainingTotals(available.filter(entry=>entry.date>=from&&entry.date<to));
+  const inclusiveEnd=new Date(current?now:to);
+  if(!current)inclusiveEnd.setDate(inclusiveEnd.getDate()-1);
+  const card=node('div','','stats-period weekly-training-card');
+  card.append(node('h4',label),node('p',statsDateFormat.format(from)+' – '+statsDateFormat.format(inclusiveEnd),'muted'),
+   node('strong',totals.sessions+(totals.sessions===1?' sesión':' sesiones')));
+  const metrics=node('dl','','weekly-training-metrics');
+  const appendMetric=(label,value,detail='')=>{
+   const metric=node('div','');
+   metric.append(node('dt',label),node('dd',value));
+   if(detail)metric.append(node('dd',detail,'muted small'));
+   metrics.append(metric);
+  };
+  appendMetric('Fuerza',String(totals.strength));
+  let cardioMinutes=totals.cardio?'Sin tiempo':'0 min';
+  if(totals.cardioSeconds>0)cardioMinutes=totals.cardioSeconds<60?'< 1 min':statsNumberFormat.format(Math.floor(totals.cardioSeconds/60))+' min';
+  appendMetric('Cardio',cardioMinutes,totals.cardio?totals.cardioTimed+' de '+totals.cardio+' con tiempo':'');
+  appendMetric('Híbridas',String(totals.hybrid));
+  appendMetric('RPE medio',totals.rated?weeklyRpeFormat.format(totals.rpeSum/totals.rated)+' / 10':'Sin RPE',
+   totals.rated+' de '+totals.sessions+' valoradas');
+  card.append(metrics);
+  return card;
+ }));
+}
+
+
 // BUHARDILLA archives the finish time. Garmin supplies the start time.
 function workoutHistoryInterval(record){
  const date=Date.parse(record?.date),seconds=Number(record?.elapsed);
@@ -2858,6 +2965,7 @@ function renderProfileStats(records){
   return {record,index,date:record.date?new Date(record.date):null};
  })
   .filter(entry=>entry.date&&Number.isFinite(entry.date.getTime())).sort((a,b)=>a.date-b.date);
+ if(historyStatsSection==='weekly'){renderWeeklyTraining(dated);return}
  const activities=new Map(),timeline=new Map();
  for(const {record,date,index} of dated){
   const exercises=registeredExerciseStats(record,true);
@@ -2944,14 +3052,29 @@ $('historyStatsTab').onclick=()=>{
  $('historyStatsTab').focus({preventScroll:true});
  window.scrollTo(0,0);
 };
-function selectStatsSection(progress){
- $('historyActivityTab').setAttribute('aria-pressed',String(!progress));
- $('historyProgressTab').setAttribute('aria-pressed',String(progress));
- $('historyActivityPanel').classList.toggle('hidden',progress);
- $('historyProgressPanel').classList.toggle('hidden',!progress);
+let historyStatsSection='weekly';
+const historyStatsTabs=[
+ ['weekly','historyWeeklyTab','weeklyTrainingPanel'],
+ ['activity','historyActivityTab','historyActivityPanel'],
+ ['progress','historyProgressTab','historyProgressPanel']
+];
+function selectStatsSection(section){
+ historyStatsSection=section;
+ for(const [key,tab,panel] of historyStatsTabs){
+  const selected=key===section;
+  $(tab).setAttribute('aria-pressed',String(selected));
+  $(panel).classList.toggle('hidden',!selected);
+ }
+ renderHistory();
 }
-$('historyActivityTab').onclick=()=>selectStatsSection(false);
-$('historyProgressTab').onclick=()=>selectStatsSection(true);
+for(const [section,tab] of historyStatsTabs)$(tab).onclick=()=>selectStatsSection(section);
+for(const [id,direction] of [['weeklyTrainingPrevious',-1],['weeklyTrainingNext',1]]){
+ $(id).onclick=()=>{
+  historyWeekOffset+=direction;
+  renderHistory();
+  if($(id).disabled)$(direction<0?'weeklyTrainingNext':'weeklyTrainingPrevious').focus();
+ };
+}
 $('historyStatsPeriod').addEventListener('click',event=>{
  const button=event.target.closest('button[data-period]');
  if(!button)return;
@@ -5537,7 +5660,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.67';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.68';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
