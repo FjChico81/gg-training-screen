@@ -1684,7 +1684,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 <input id="librarySearch" type="search" aria-label="Buscar entrenamiento" placeholder="Buscar por nombre…" autocomplete="off">
 <select id="libraryCategory" aria-label="Tipo de entrenamiento">
 <option value="Todos">Todos los tipos</option><option>Fuerza</option><option>Híbrido</option><option>EMOM</option><option>AMRAP</option><option>Intervalos</option><option>Otros</option>
-</select></div><div id="saved"></div><section id="vectorRoutines" class="hidden"></section></div></section>
+</select></div><button id="hfImportWorkout" type="button" class="alt hidden">Importar entrenamiento</button><input id="hfWorkoutFile" type="file" accept=".json,application/json" hidden><div id="saved"></div><section id="vectorRoutines" class="hidden"></section></div></section>
 <section id="exerciseLibrary" class="hidden"><div class="panel">
 <div class="row"><h2 id="exerciseLibraryTitle" tabindex="-1">Biblioteca de ejercicios</h2><button id="exerciseLibraryBack" type="button" class="alt">Inicio</button></div>
 <label for="exerciseLibrarySearch">Buscar por nombre o alias</label><input id="exerciseLibrarySearch" type="search" name="exercise-catalog-query" inputmode="search" enterkeyhint="search" autocapitalize="none" spellcheck="false" placeholder="Ej.: dominadas, pull ups, remo…" autocomplete="off">
@@ -1892,7 +1892,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  <p id="boardStrengthDate"></p>
  <button id="copyStrengthDraft" type="button" class="alt" aria-pressed="false">Copiar última sesión</button>
  <p id="boardStrengthStatus" role="status"></p>
-</div><div id="workoutSaveFeedback" class="notice hidden" role="status"><strong id="workoutSaveDestination"></strong><span id="workoutSaveSync"></span></div><div id="blocks" class="grid"></div><div id="boardActions" class="buttons"><button id="start">▶ Iniciar entrenamiento</button><button id="resume" class="alt hidden">▶ Continuar sesión</button><button id="edit" class="alt">Editar</button><button type="button" class="alt tv-toggle" data-tv-toggle aria-pressed="false">Modo TV</button><div id="boardEndActions">
+</div><div id="workoutSaveFeedback" class="notice hidden" role="status"><strong id="workoutSaveDestination"></strong><span id="workoutSaveSync"></span></div><div id="blocks" class="grid"></div><div id="boardActions" class="buttons"><button id="start">▶ Iniciar entrenamiento</button><button id="resume" class="alt hidden">▶ Continuar sesión</button><button id="edit" class="alt">Editar</button><button id="hfShareWorkout" type="button" class="alt hidden">Compartir entrenamiento</button><button type="button" class="alt tv-toggle" data-tv-toggle aria-pressed="false">Modo TV</button><div id="boardEndActions">
  <button id="back" class="alt">Inicio</button>
  <button id="coachClassToggle" class="alt hidden" type="button" aria-controls="coachClassChoice" aria-expanded="false">Dirigir clase</button>
 </div></div>
@@ -2677,7 +2677,7 @@ function setupHF(){
  $('updateBannerText').textContent='Hay una versión nueva de HF';
  $('restoreFile').setAttribute('aria-label','Seleccionar copia de seguridad HF');
  // HF-only progressive navigation enhancement; keep existing engine and IDs.
- void import('./src/hf-mobile-navigation.mjs?v=3.0.15').then(({mountHFMobileNavigation})=>{
+ void import('./src/hf-mobile-navigation.mjs?v=3.0.26').then(({mountHFMobileNavigation})=>{
    hfMobileNavigation=mountHFMobileNavigation(document,{profileLabel:localProfile.name});
    updateHFTheme();
    refreshHFHome();
@@ -4615,6 +4615,71 @@ function parse(text){let blocks=[],current=null;for(const raw of text.split(/\r?
 $('new').onclick=()=>edit(null);$('cancel').onclick=()=>show(editing?'board':'library');
 $('save').onclick=()=>{try{const name=$('workoutName').value.trim();if(!name)throw Error('Escribe el nombre del entrenamiento');const blocks=parse($('workoutBlocks').value);const id=editing||(editingClass?'class-'+crypto.randomUUID():'w'+Date.now());if(editing&&isActiveRoutine(id))throw Error('Finaliza la sesión activa antes de modificar esta rutina');const field=$('workoutHrLimit'),rawLimit=field.value;const hrLimit=validHeartLimit(Number(rawLimit));if(field.validity.badInput||(rawLimit!==''&&hrLimit===null)){$('editorHeartOptions').open=true;field.focus();throw Error('Introduce un límite entero entre 25 y 240 ppm o deja el campo vacío');}const w={id,name,blocks};if(hrLimit!==null)w.hrLimit=hrLimit;const before=workouts;const previous=before.find(x=>x.id===id);if(editingClass){w.classPrepared=true;if(previous?.classSourceId)w.classSourceId=previous.classSourceId;}const marked=markGGWorkout(w,previous);workouts=editing?before.map(x=>x.id===id?marked:x):[...before,marked];if(!persist()){workouts=before;return}confirmWorkoutSave(marked);if(!isHF)$(editingClass?'vectorMyClasses':'vectorMyWorkouts').open=true;active=id;show('board')}catch(e){$('editorMessage').textContent=e.message}};
 $('edit').onclick=()=>edit(workouts.find(w=>w.id===active));
+
+function sharedHFWorkout(data){
+ const {name,blocks}=data??{};
+ if(typeof name!=='string'||!name.trim()||name.length>200||!Array.isArray(blocks)||!blocks.length||blocks.length>200)
+   throw Error('El archivo no contiene un entrenamiento HF válido.');
+ const cleanBlocks=blocks.map(block=>{
+   if(typeof block?.name!=='string'||!block.name.trim()||block.name.length>200||
+     !Array.isArray(block.items)||!block.items.length||
+     block.items.some(item=>typeof item!=='string'||!item.trim()||item.length>500))
+     throw Error('El archivo contiene un bloque o ejercicio inválido.');
+   return {name:block.name,items:block.items};
+ });
+ const workout={name:name.trim(),blocks:cleanBlocks};
+ const limit=validHeartLimit(data.hrLimit);
+ if(limit!==null)workout.hrLimit=limit;
+ return workout;
+}
+if(isHF){
+ $('hfImportWorkout').classList.remove('hidden');
+ $('hfShareWorkout').classList.remove('hidden');
+ $('hfShareWorkout').onclick=async()=>{
+   try{
+     const workout=sharedHFWorkout(findWorkout(active));
+     const payload=JSON.stringify({format:'hf-workout',version:1,workout});
+     const file=new File([payload],'entrenamiento-hf.json',{type:'application/json'});
+     if(navigator.canShare?.({files:[file]})){
+       try{await navigator.share({files:[file],title:workout.name});return}
+       catch(error){if(error.name==='AbortError')return}
+     }
+     const url=URL.createObjectURL(file);
+     const link=document.createElement('a');
+     link.href=url;
+     link.download=file.name;
+     link.click();
+     setTimeout(()=>URL.revokeObjectURL(url),1000);
+   }catch(error){alert(error.message)}
+ };
+ $('hfImportWorkout').onclick=()=>$('hfWorkoutFile').click();
+ $('hfWorkoutFile').onchange=async event=>{
+   const file=event.target.files?.[0];
+   event.target.value='';
+   if(!file)return;
+   const profileId=localProfile.id, namespace=secureNamespace;
+   try{
+     if(file.size>2*1024*1024)throw Error('El archivo supera los 2 MB.');
+     const data=JSON.parse(await file.text());
+     if(data?.format!=='hf-workout'||data.version!==1)throw Error('Selecciona un archivo de entrenamiento exportado desde HF.');
+     const workout=sharedHFWorkout(data.workout);
+     if(profileId!==localProfile.id||namespace!==secureNamespace||session)
+       throw Error('Abre el perfil de destino y finaliza la sesión activa antes de importar.');
+     if(appStorage.getItem(KEY)!==ggLibraryRaw)throw Error('La biblioteca ha cambiado. Vuelve a abrir HF antes de importar.');
+     const duplicate=workouts.find(candidate=>candidate.name===workout.name&&
+       JSON.stringify(candidate.blocks)===JSON.stringify(workout.blocks)&&candidate.hrLimit===workout.hrLimit);
+     if(duplicate){openWorkout(duplicate.id);return}
+     if(!confirm('¿Añadir «'+workout.name+'» a Mis entrenamientos de '+localProfile.name+'?'))return;
+     const imported={id:'w-'+crypto.randomUUID(),...workout};
+     const before=workouts;
+     workouts=[...before,imported];
+     if(!persist()){workouts=before;return}
+     confirmWorkoutSave(imported);
+     openWorkout(imported.id);
+   }catch(error){alert(error instanceof SyntaxError?'El archivo de entrenamiento no es un JSON válido.':error.message)}
+ };
+}
+
 function scrollAppToTop(){
  $('appPages').scrollTop=0;
  window.scrollTo(0,0);
@@ -5980,7 +6045,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.77';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.77';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
