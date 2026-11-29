@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.72</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.73</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -298,6 +298,7 @@ if(new URLSearchParams(location.search).get('app')==='hf'){
 #exerciseLibraryOpen{margin:5px 0 8px}
 .exercise-library-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
 .exercise-library-filters select{min-width:0}
+#exerciseLibrarySearch{font-size:16px;margin-bottom:12px;scroll-margin-block:8px}
 .exercise-library-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:8px}
 .exercise-library-categories button{min-height:44px;margin:0;padding:8px;border:1px solid var(--line);background:var(--surface,#f5f5f5);color:var(--text);font-size:14px;text-align:left}
 .exercise-library-categories button span{display:block;font-size:12px;font-weight:500;color:var(--muted)}
@@ -1552,6 +1553,11 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
   display:block;grid-row:2;min-width:0;min-height:0;
   overflow:auto;overscroll-behavior:none;
  }
+ html[data-access="unlocked"]:not([data-edition="hf"]) body.exercise-search-keyboard{
+  top:var(--exercise-viewport-top,0px);bottom:auto;
+  height:var(--exercise-viewport-height,100%);
+ }
+ body.exercise-search-keyboard #exerciseLibrary :is(#exerciseLibraryRefine,.panel>.row){display:none}
  html:not([data-edition="hf"]) body:not(.tv-mode.guided-active)>header{
   display:grid;position:relative;z-index:21;padding-top:4px;
  }
@@ -1565,6 +1571,16 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  html:not([data-edition="hf"]) body.tv-mode.guided-active #headerHome{
   width:36px;height:36px;min-height:36px
  }
+}
+@media (orientation:landscape) and (max-height:540px){
+ html[data-access="unlocked"]:not([data-edition="hf"]) body.exercise-search-keyboard{
+  padding-block:max(6px,env(safe-area-inset-top,0px)) 6px;
+ }
+ html:not([data-edition="hf"]) body.exercise-search-keyboard>header{
+  padding-top:0;gap:3px 8px;margin-bottom:6px!important;
+ }
+ body.exercise-search-keyboard #brandTitle{font-size:34px}
+ body.exercise-search-keyboard #brandSubtitle{font-size:12px}
 }
 @media (max-width:600px) and (orientation:portrait){
  html:not([data-edition="hf"]) body.tv-mode.guided-active>header .brand-heading{min-width:0}
@@ -1665,7 +1681,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 </select></div><div id="saved"></div><section id="vectorRoutines" class="hidden"></section></div></section>
 <section id="exerciseLibrary" class="hidden"><div class="panel">
 <div class="row"><h2 id="exerciseLibraryTitle" tabindex="-1">Biblioteca de ejercicios</h2><button id="exerciseLibraryBack" type="button" class="alt">Inicio</button></div>
-<label for="exerciseLibrarySearch">Buscar por nombre o alias</label><input id="exerciseLibrarySearch" type="search" placeholder="Ej.: dominadas, pull ups, remo…" autocomplete="off">
+<label for="exerciseLibrarySearch">Buscar por nombre o alias</label><input id="exerciseLibrarySearch" type="search" name="exercise-catalog-query" inputmode="search" enterkeyhint="search" autocapitalize="none" spellcheck="false" placeholder="Ej.: dominadas, pull ups, remo…" autocomplete="off">
 <div id="exerciseLibraryCategories" class="exercise-library-categories" role="group" aria-label="Categorías de ejercicios"></div>
 <div id="exerciseLibraryRefine" class="hidden">
  <div class="exercise-library-path"><strong id="exerciseLibraryCategoryName"></strong><button id="exerciseLibraryReset" type="button" class="alt">Ver categorías</button></div>
@@ -2687,7 +2703,7 @@ if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='histor
   if(usesWorkoutCloud&&!session&&appStorage.getItem(KEY)!==ggLibraryRaw)load();
   renderLibrary();
 }
-if(usesWorkoutCloud&&v!=='editor'&&v!=='guided')ggCloud?.schedule();if(v==='board')renderBoard();if(v==='guided')renderGuided();syncPrestartOverlay();if(v==='history')renderHistory();refreshHeart();if(changedView)$('appPages').scrollTop=0}
+if(usesWorkoutCloud&&v!=='editor'&&v!=='guided')ggCloud?.schedule();if(v==='board')renderBoard();if(v==='guided')renderGuided();syncPrestartOverlay();if(v==='history')renderHistory();refreshHeart();if(changedView){$('appPages').scrollTop=0;queueExerciseSearchViewport()}}
 function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 $('historyButton').onclick=()=>{if(isHF)show('history');else openPlannedCalendar()};$('historyBack').onclick=()=>show('library');function groupHistoricalItems(items,workout){const enriched=items.map((item,i)=>({...item}));const noBlocks=enriched.every(item=>!item.block||item.block==='Ejercicios');if(!noBlocks)return enriched;
 const current=workout?.blocks?.flatMap(b=>b.items.map(raw=>({raw,block:b.name})))||[];
@@ -5781,7 +5797,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.72';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.73';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
@@ -6095,7 +6111,46 @@ function resetExerciseLibrary(){
  exerciseLibraryFilters();
  renderExerciseLibrary();
 }
+const exerciseSearchViewport=window.visualViewport;
+let exerciseSearchViewportFrame=0;
+function queueExerciseSearchViewport(){
+ if(!exerciseSearchViewport||isHF||exerciseSearchViewportFrame)return;
+ exerciseSearchViewportFrame=requestAnimationFrame(()=>{
+  exerciseSearchViewportFrame=0;
+  const body=document.body;
+  const pages=$('appPages');
+  const search=$('exerciseLibrarySearch');
+  const fieldFocused=document.activeElement===search;
+  const inLibrary=view==='exerciseLibrary'||view==='editor';
+  const {height,offsetTop,scale}=exerciseSearchViewport;
+  const offset=Math.max(0,Math.round(offsetTop));
+  const keyboardVisible=inLibrary&&getComputedStyle(pages).display!=='contents'
+   &&(fieldFocused||body.classList.contains('exercise-search-keyboard'))
+   &&Math.abs(scale-1)<0.01&&height>0
+   &&(document.documentElement.clientHeight-height>60||offset>1);
+  body.classList.toggle('exercise-search-keyboard',keyboardVisible);
+  if(!keyboardVisible){
+   body.style.removeProperty('--exercise-viewport-top');
+   body.style.removeProperty('--exercise-viewport-height');
+   return;
+  }
+  body.style.setProperty('--exercise-viewport-top',offset+'px');
+  body.style.setProperty('--exercise-viewport-height',Math.floor(height)+'px');
+  if(!fieldFocused)return;
+  const field=search.getBoundingClientRect(),pane=pages.getBoundingClientRect();
+  if(field.bottom>pane.bottom-8)pages.scrollTop+=field.bottom-pane.bottom+8;
+  else if(field.top<pane.top+8)pages.scrollTop+=field.top-pane.top-8;
+ });
+}
 function setupExerciseLibrary(){
+ const search=$('exerciseLibrarySearch');
+ search.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();search.blur()}
+ });
+ if(!isHF&&exerciseSearchViewport){
+  for(const event of ['focus','blur'])search.addEventListener(event,queueExerciseSearchViewport);
+  for(const event of ['resize','scroll'])exerciseSearchViewport.addEventListener(event,queueExerciseSearchViewport);
+ }
  const group=$('exerciseLibraryGroup'),categories=$('exerciseLibraryCategories');
  fillExerciseCategories(group);
  for(const name of EXERCISE_CATEGORIES){
