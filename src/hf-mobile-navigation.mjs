@@ -123,6 +123,8 @@ export function mountHFMobileNavigation(doc,{profileLabel='Principal',onTabChang
 
   // Saved workouts and the individual history are together and nowhere else.
   title.textContent='Mis entrenamientos';
+  const importWorkout=doc.getElementById('hfImportWorkout');
+  if(importWorkout)actions.append(importWorkout);
   panels.workouts.append(title,actions,filters,saved);
   // Classes, templates, favorites and collective history are one destination.
   intro.hidden=true; // The existing class chooser already explains the options.
