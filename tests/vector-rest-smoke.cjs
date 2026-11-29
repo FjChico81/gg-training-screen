@@ -140,13 +140,17 @@ async function verifyVectorNavigation() {
     element('vectorLogin').click();
     assert.equal(element('ggCloudPanel').open, false);
 
-    assert.equal(element('vectorRoutineSection').open, false);
-    element('vectorRoutineSection').querySelector('summary').click();
-    assert.equal(element('vectorRoutineSection').open, true);
+    assert.ok(element('vectorRoutineSection').classList.contains('hidden'));
+    element('vectorRoutineSectionLink').click();
+    assert.ok(!element('vectorRoutineSection').classList.contains('hidden'));
+    assert.ok(element('library').classList.contains('hidden'));
     assert.deepEqual([...element('vectorRoutines').children].map(level => level.firstChild.textContent),
       ['Principiante', 'Intermedio', 'Avanzado']);
 
-    assert.equal(element('vectorMyWorkouts').open, false);
+    element('headerHome').click();
+    assert.ok(element('vectorMyWorkouts').classList.contains('hidden'));
+    element('vectorMyWorkoutsLink').click();
+    assert.ok(!element('vectorMyWorkouts').classList.contains('hidden'));
     assert.match(element('vectorMyWorkouts').querySelector('#saved').textContent, /Sesión de prueba/);
     element('new').click();
     element('workoutName').value = 'Entrenamiento nuevo';
@@ -165,7 +169,8 @@ async function verifyVectorNavigation() {
     assert.equal(element('workoutName').value, 'Entrenamiento nuevo');
     element('save').click();
     element('back').click();
-    assert.equal(element('vectorMyWorkouts').open, true);
+    element('vectorMyWorkoutsLink').click();
+    assert.ok(!element('vectorMyWorkouts').classList.contains('hidden'));
     assert.match(element('saved').textContent, /Entrenamiento nuevo/);
     assert.equal(JSON.parse(window.localStorage.getItem(workoutKey)).length, 2);
   } finally {
