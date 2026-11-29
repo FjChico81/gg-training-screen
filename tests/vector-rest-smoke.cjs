@@ -44,8 +44,11 @@ async function verifyPilot(tv) {
   const expire = seconds => window.eval('clockAnchor = Date.now() - ' + (seconds + 1) * 1000 + '; tick()');
 
   try {
-    assert.equal(document.querySelectorAll('#vectorRoutines > details').length, 3);
-    assert.equal(document.querySelectorAll('#vectorRoutines button').length, 116);
+    assert.equal(document.querySelectorAll('#gymLevels button').length, 3);
+    assert.equal(document.querySelectorAll('#gymRoutineList > details').length, 0);
+    document.querySelector('#gymLevels [data-level="Intermedio"]').click();
+    document.querySelector('#gymGroups [data-group="general"]').click();
+    assert.equal(document.querySelectorAll('#gymRoutineList > details').length, 1);
     document.querySelector('button[aria-label="Abrir General 02 · Cuerpo completo · Día 3 · Cuerpo Completo"]').click();
     assert.equal(document.querySelectorAll('#blocks .vector-illustration:not(.hidden)').length, 7);
     assert.match(element('blocks').textContent, /Press nautilus.*120 s entre series.*90 s antes del siguiente/);
@@ -97,7 +100,8 @@ async function verifyRangesAndResume() {
   let session;
   try {
     const document = window.document;
-    document.querySelector('#vectorRoutines button').click();
+    document.querySelector('#gymGroups [data-group="hombre"]').click();
+    document.querySelector('#gymRoutineList button').click();
     const ranges = document.querySelectorAll('#blocks select');
     ranges[0].value = '900';
     ranges[0].dispatchEvent(new window.Event('change'));
@@ -116,7 +120,8 @@ async function verifyRangesAndResume() {
 
   const restored = page('', { [sessionKey]: session });
   try {
-    restored.document.querySelector('#vectorRoutines button').click();
+    restored.document.querySelector('#gymGroups [data-group="hombre"]').click();
+    restored.document.querySelector('#gymRoutineList button').click();
     restored.document.getElementById('resume').click();
     assert.match(restored.document.getElementById('restLabel').textContent, /PAUSADO/);
     assert.equal(restored.document.getElementById('restCountdown').textContent, '02:00');
@@ -144,7 +149,7 @@ async function verifyVectorNavigation() {
     element('vectorRoutineSectionLink').click();
     assert.ok(!element('vectorRoutineSection').classList.contains('hidden'));
     assert.ok(element('library').classList.contains('hidden'));
-    assert.deepEqual([...element('vectorRoutines').children].map(level => level.firstChild.textContent),
+    assert.deepEqual([...element('gymLevels').children].map(level => level.textContent),
       ['Principiante', 'Intermedio', 'Avanzado']);
 
     element('headerHome').click();
