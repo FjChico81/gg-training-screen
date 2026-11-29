@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.78</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.79</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -2050,6 +2050,7 @@ const CLASS_RUNS_KEY='gg-class-runs-v1';
 const BUHARDILLA_ASSIGNMENT_KEY='gg-buhardilla-assigned-v1';
 const KEY='gg-training-screen-workouts-v1', $=id=>document.getElementById(id);
 const isHF=document.documentElement.dataset.edition==='hf';
+const hfWorkoutSharingEnabled=document.documentElement.dataset.workoutSharing==='hf';
 const SECURE_AUTH_V2=true; // Candidate: DO NOT MERGE before verified dedicated GG/HF projects.
 let secureNamespace=null,secureApply=false,secureSyncController=null;
 const editionName=isHF?'HF':'HYBRID Funcional Club';
@@ -3959,7 +3960,7 @@ function renderLibrary(){
  star.onclick=()=>hfToggleFavorite(w.id);
  actions.append(star);
 }
-const more=node('button','⋯','alt');more.type='button';more.setAttribute('aria-label','Opciones de '+w.name);more.setAttribute('aria-expanded','false');const options=node('div','','routine-options hidden');for(const [label,fn] of [['Editar',()=>{if(isActiveRoutine(w.id)){alert('Finaliza la sesión activa antes de editar este entrenamiento.');return}edit(w)}],['Duplicar',()=>duplicateWorkout(w.id)],['Renombrar',()=>renameWorkout(w.id)],['Eliminar',()=>deleteWorkout(w.id)]]){const button=node('button',label,label==='Eliminar'?'danger':'alt');button.type='button';button.onclick=()=>{setRoutineMenu(options,false);return fn()};options.append(button)}if(isHF){
+const more=node('button','⋯','alt');more.type='button';more.setAttribute('aria-label','Opciones de '+w.name);more.setAttribute('aria-expanded','false');const options=node('div','','routine-options hidden');for(const [label,fn] of [['Editar',()=>{if(isActiveRoutine(w.id)){alert('Finaliza la sesión activa antes de editar este entrenamiento.');return}edit(w)}],['Duplicar',()=>duplicateWorkout(w.id)],['Renombrar',()=>renameWorkout(w.id)],...(hfWorkoutSharingEnabled?[['Compartir entrenamiento',()=>shareHFWorkout(w)]]:[]),['Eliminar',()=>deleteWorkout(w.id)]]){const button=node('button',label,label==='Eliminar'?'danger':'alt');button.type='button';button.onclick=()=>{setRoutineMenu(options,false);return fn()};options.append(button)}if(isHF){
  const stations=node('button','Adaptar a estaciones','alt');
  stations.type='button';
  stations.onclick=()=>{setRoutineMenu(options,false);void presentSavedHFWorkout(w.id,'stations');};
@@ -4632,12 +4633,9 @@ function sharedHFWorkout(data){
  if(limit!==null)workout.hrLimit=limit;
  return workout;
 }
-if(document.documentElement.dataset.workoutSharing==='hf'){
- $('hfImportWorkout').classList.remove('hidden');
- $('hfShareWorkout').classList.remove('hidden');
- $('hfShareWorkout').onclick=async()=>{
+async function shareHFWorkout(source){
    try{
-     const workout=sharedHFWorkout(findWorkout(active));
+     const workout=sharedHFWorkout(source);
      const payload=JSON.stringify({format:'hf-workout',version:1,workout});
      const file=new File([payload],'entrenamiento-hf.json',{type:'application/json'});
      if(navigator.canShare?.({files:[file]})){
@@ -4651,7 +4649,11 @@ if(document.documentElement.dataset.workoutSharing==='hf'){
      link.click();
      setTimeout(()=>URL.revokeObjectURL(url),1000);
    }catch(error){alert(error.message)}
- };
+}
+if(hfWorkoutSharingEnabled){
+ $('hfImportWorkout').classList.remove('hidden');
+ $('hfShareWorkout').classList.remove('hidden');
+ $('hfShareWorkout').onclick=()=>shareHFWorkout(findWorkout(active));
  $('hfImportWorkout').onclick=()=>$('hfWorkoutFile').click();
  $('hfWorkoutFile').onchange=async event=>{
    const file=event.target.files?.[0];
@@ -6045,7 +6047,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.78';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.79';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
