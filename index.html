@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.69</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.70</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -666,16 +666,17 @@ html:not([data-edition="hf"]) #boardName{margin-block:4px;overflow-wrap:anywhere
 html:not([data-edition="hf"]) #boardActions button{
  min-width:0;padding-inline:clamp(6px,1.5vw,15px);overflow-wrap:anywhere
 }
-#boardHomeNav{
- position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:4;
- width:max-content;margin-bottom:8px
+html:not([data-edition="hf"]) #boardEndActions:has(#coachClassToggle:not(.hidden)){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0
 }
-#boardHomeNav button{margin:0;min-height:44px;background:#fff;color:var(--ink);border:1px solid var(--line)}
 @media (orientation:landscape){
  html:not([data-edition="hf"]) #boardActions{flex-wrap:nowrap}
 }
 @media (orientation:portrait){
- html:not([data-edition="hf"]) #boardActions :is(#edit,[data-tv-toggle],#coachClassToggle){flex:1 1 0}
+ html:not([data-edition="hf"]) #boardActions>button{flex:1 1 0}
+ html:not([data-edition="hf"]) #boardActions>#boardEndActions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:0 0 100%
+ }
 }
 body.coach-guided #guidedHeartPanel,
 body.coach-guided #guided :is(#moreSession,#restartTraining,#cancelTraining,#quickAdvance),
@@ -1526,6 +1527,28 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
   min-height:44px;touch-action:manipulation;
  }
 }
+#headerHome{display:none}
+#headerHome svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:767px), (orientation:landscape) and (max-height:540px){
+ html:not([data-edition="hf"]){scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+ html:not([data-edition="hf"]) body:not(.tv-mode.guided-active)>header{
+  display:grid;position:sticky;top:env(safe-area-inset-top,0px);z-index:21;padding-top:4px;
+ }
+ html:not([data-edition="hf"]) body:has(#history.showing-stats:not(.hidden))>header{display:grid}
+ html:not([data-edition="hf"]) body>header .header-settings{gap:clamp(4px,2vw,8px)}
+ html:not([data-edition="hf"]) body>header .brand-motto{display:inline}
+ html:not([data-edition="hf"]) body[data-app-view]:not([data-app-view="library"]) #headerHome{display:flex}
+ html:not([data-edition="hf"]) :is(#back,#completedSummaryHome){display:none}
+ html:not([data-edition="hf"]) #boardActions>#boardEndActions{display:contents}
+ html:not([data-edition="hf"]) #boardActions #coachClassToggle{flex:1 1 0}
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #headerHome{
+  width:36px;height:36px;min-height:36px
+ }
+}
+@media (max-width:600px) and (orientation:portrait){
+ html:not([data-edition="hf"]) body.tv-mode.guided-active>header .brand-heading{min-width:0}
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #brandTitle .tv-brand-name{white-space:normal}
+}
 #exerciseResultDialog{
  width:min(480px,calc(100% - 24px));max-height:85dvh;overflow:auto;
  border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);color:var(--text)
@@ -1586,6 +1609,11 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  </div>
 </div>
 <header class="row" style="margin-bottom:18px"><div class="brand-heading"><h1 id="brandTitle" class="gold"><span class="hf-brand-symbol" role="img" aria-label="HF"></span><span class="tv-brand-name">HYBRID <span class="tv-brand-accent">FUNCIONAL</span> CLUB</span></h1><span id="brandSubtitle" class="muted small">HYBRID Funcional Club<span class="brand-motto"> “GO ALL OUT”</span></span></div><div class="header-settings">
+<button id="headerHome" class="settings-gear" type="button" aria-label="Volver a Inicio" title="Volver a Inicio">
+ <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>
+ </svg>
+</button>
 <button id="fullscreenToggle" class="settings-gear fullscreen-toggle" type="button" aria-label="Activar pantalla completa" title="Activar pantalla completa" aria-pressed="false">
  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <path class="fullscreen-enter" d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>
@@ -2332,13 +2360,6 @@ function setupVectorHome(){
  }).catch(()=>{favorites.title='Favoritos no disponibles en este momento'});
 
  const boardHeading=$('boardHeading');
- const boardHomeNav=node('nav');
- boardHomeNav.id='boardHomeNav';
- boardHomeNav.setAttribute('aria-label','Navegación de la pizarra');
- const boardHome=$('back');
- boardHome.textContent='‹ Inicio';
- boardHomeNav.append(boardHome);
- boardHeading.before(boardHomeNav);
  const boardTopActions=node('div');
  boardTopActions.id='boardTopActions';
  boardHeading.firstElementChild.append($('count'));
@@ -2614,7 +2635,7 @@ const ggLibrary = {
 const COACH_CHECKPOINT_KEY='gg-coach-checkpoint-v1';
 let coachGuided=false, coachStations=null, coachPreviousTv=false, editingClass=false;
 let coachRun=null, lastCoachSave=0;
-function show(v){if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations'].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(v==='library'){
+function show(v){if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations'].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(v==='library'){
   if(usesWorkoutCloud&&!session&&appStorage.getItem(KEY)!==ggLibraryRaw)load();
   renderLibrary();
 }
@@ -4461,11 +4482,12 @@ function validHeartLimit(value){
 function workoutHeartLimit(id){
  return validHeartLimit(workouts.find(w=>w.id===id)?.hrLimit);
 }
-function edit(w,asClass=false){editingClass=!isHF&&(asClass||Boolean(w?.classPrepared));$('editorTitle').textContent=editingClass?(w?'Editar clase':'Crear clase'):(w?'Editar entrenamiento':'Crear entrenamiento');$('editorHeartOptions').open=Boolean(w?.hrLimit);$(isHF?'hfEditorLibrary':'vectorEditorLibrary').open=false;visualEditing=null;$('addExercise').textContent='＋ Añadir ejercicio';$('cancelVisualEdit').classList.add('hidden');editing=w?.id||null;$('workoutName').value=w?.name||'';$('workoutHrLimit').value=validHeartLimit(w?.hrLimit)??'';$('workoutBlocks').value=w?serialize(w):'';$('editorMessage').textContent='';show('editor');renderVisual();closeV2Wizard()}
+function edit(w,asClass=false){editingClass=!isHF&&(asClass||Boolean(w?.classPrepared));$('editorTitle').textContent=editingClass?(w?'Editar clase':'Crear clase'):(w?'Editar entrenamiento':'Crear entrenamiento');$('editorHeartOptions').open=Boolean(w?.hrLimit);$(isHF?'hfEditorLibrary':'vectorEditorLibrary').open=false;visualEditing=null;$('addExercise').textContent='＋ Añadir ejercicio';$('cancelVisualEdit').classList.add('hidden');editing=w?.id||null;$('workoutName').value=w?.name||'';$('workoutHrLimit').value=validHeartLimit(w?.hrLimit)??'';$('workoutBlocks').value=w?serialize(w):'';$('editorMessage').textContent='';show('editor');renderVisual();closeV2Wizard();homeEditorBaseline=homeEditorValues()}
 function parse(text){let blocks=[],current=null;for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line)continue;if(line.endsWith(':')){current={name:line.slice(0,-1).trim(),items:[]};if(!current.name)throw Error('Hay un bloque sin nombre');blocks.push(current)}else{if(!current)throw Error('Escribe primero el nombre de un bloque terminado en :');current.items.push(line)}}if(!blocks.length||blocks.some(b=>!b.items.length))throw Error('Cada bloque debe tener al menos un ejercicio');if(blocks.reduce((n,b)=>n+b.items.length,0)>200)throw Error('Máximo 200 ejercicios');for(const b of blocks)for(const item of b.items){const m=item.match(/@(\d+)$/);if(m&&(Number(m[1])<1||Number(m[1])>7200))throw Error('Duración permitida: entre 1 y 7200 segundos');}return blocks}
 $('new').onclick=()=>edit(null);$('cancel').onclick=()=>show(editing?'board':'library');
 $('save').onclick=()=>{try{const name=$('workoutName').value.trim();if(!name)throw Error('Escribe el nombre del entrenamiento');const blocks=parse($('workoutBlocks').value);const id=editing||(editingClass?'class-'+crypto.randomUUID():'w'+Date.now());if(editing&&isActiveRoutine(id))throw Error('Finaliza la sesión activa antes de modificar esta rutina');const field=$('workoutHrLimit'),rawLimit=field.value;const hrLimit=validHeartLimit(Number(rawLimit));if(field.validity.badInput||(rawLimit!==''&&hrLimit===null)){$('editorHeartOptions').open=true;field.focus();throw Error('Introduce un límite entero entre 25 y 240 ppm o deja el campo vacío');}const w={id,name,blocks};if(hrLimit!==null)w.hrLimit=hrLimit;const before=workouts;const previous=before.find(x=>x.id===id);if(editingClass){w.classPrepared=true;if(previous?.classSourceId)w.classSourceId=previous.classSourceId;}const marked=markGGWorkout(w,previous);workouts=editing?before.map(x=>x.id===id?marked:x):[...before,marked];if(!persist()){workouts=before;return}confirmWorkoutSave(marked);if(!isHF)$(editingClass?'vectorMyClasses':'vectorMyWorkouts').open=true;active=id;show('board')}catch(e){$('editorMessage').textContent=e.message}};
-$('edit').onclick=()=>edit(workouts.find(w=>w.id===active));$('back').onclick=()=>{
+$('edit').onclick=()=>edit(workouts.find(w=>w.id===active));
+function goToHome(){
  show('library');
  if(!isHF){
   const home=$('library');
@@ -4473,6 +4495,39 @@ $('edit').onclick=()=>edit(workouts.find(w=>w.id===active));$('back').onclick=()
   home.focus({preventScroll:true});
   window.scrollTo(0,0);
  }
+}
+$('back').onclick=goToHome;
+let homeEditorBaseline='';
+function homeEditorValues(){
+ return JSON.stringify(['workoutName','workoutBlocks','workoutHrLimit'].map(id=>$(id).value));
+}
+$('headerHome').onclick=()=>{
+ if(view==='editor'&&homeEditorValues()!==homeEditorBaseline
+   &&!confirm('¿Volver a Inicio sin guardar los cambios del entrenamiento?'))return;
+ if(view==='sessionSummary'&&['summaryRpe','summaryPain','summaryNotes'].some(id=>$(id).value.trim())
+   &&!confirm('¿Volver a Inicio sin guardar la valoración? La sesión ya está guardada.'))return;
+ if(view==='guided'){
+  tick();
+  if(view!=='guided')return;
+  if(coachGuided){
+   paused=true;
+   prestartRunning=false;
+   saveSession();
+   const checkpoint=readCoachCheckpoint();
+   if(!coachRun||checkpoint?.id!==coachRun.id||!checkpoint.state.paused){
+    alert('No se ha podido guardar el progreso de la clase. Puedes continuar aquí.');
+    return;
+   }
+   session=false;
+   sessionWorkout=null;
+   prestartRemaining=0;
+   setCoachGuided(false);
+   if(coachPreviousTv!==document.body.classList.contains('tv-mode'))
+    document.querySelector('#board [data-tv-toggle]').click();
+  }else if(session)saveSession();
+ }
+ if(view==='coachStations'&&coachStations?.running)$('stationPause').click();
+ goToHome();
 };
 
 let prestartRemaining=0,prestartRunning=false;
@@ -5674,7 +5729,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.69';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.70';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
