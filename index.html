@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.70</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.71</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -1527,12 +1527,23 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
   min-height:44px;touch-action:manipulation;
  }
 }
+#appPages{display:contents}
 #headerHome{display:none}
 #headerHome svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:767px), (orientation:landscape) and (max-height:540px){
- html:not([data-edition="hf"]){scroll-padding-top:calc(104px + env(safe-area-inset-top,0px))}
+ /* The viewport stays still on iOS. Only the pane below the header can scroll. */
+ html[data-access="unlocked"]:not([data-edition="hf"]){overflow:hidden;overscroll-behavior:none}
+ html[data-access="unlocked"]:not([data-edition="hf"]) body{
+  position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+  overflow:hidden;overscroll-behavior:none;
+  padding-top:max(clamp(12px,3vw,28px),env(safe-area-inset-top,0px));
+ }
+ html[data-access="unlocked"]:not([data-edition="hf"]) #appPages{
+  display:block;grid-row:2;min-width:0;min-height:0;
+  overflow:auto;overscroll-behavior:none;
+ }
  html:not([data-edition="hf"]) body:not(.tv-mode.guided-active)>header{
-  display:grid;position:sticky;top:env(safe-area-inset-top,0px);z-index:21;padding-top:4px;
+  display:grid;position:relative;z-index:21;padding-top:4px;
  }
  html:not([data-edition="hf"]) body:has(#history.showing-stats:not(.hidden))>header{display:grid}
  html:not([data-edition="hf"]) body>header .header-settings{gap:clamp(4px,2vw,8px)}
@@ -1629,6 +1640,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 </button><div id="settingsPanel" class="tools-inner hidden"><button id="closeSettings" class="alt" type="button" style="grid-column:1/-1">✕ Cerrar ajustes</button>
 <button id="restoreButton" class="alt settings-wide" type="button">↑ Restaurar copia</button><button id="soundToggle" class="alt">🔊 Avisos activados</button><button id="soundTest" class="alt">♪ Probar sonido</button><button id="wakeToggle" class="alt" type="button" style="grid-column:1/-1">☀ Mantener pantalla activa: activado</button><span id="wakeStatus" class="muted small" style="grid-column:1/-1" aria-live="polite">Pendiente de iniciar sesión</span><button id="connectHr" class="alt" type="button" style="grid-column:1/-1">♥ Conectar pulsómetro Bluetooth</button><button id="disconnectHr" class="alt hidden" type="button" style="grid-column:1/-1">Desconectar pulsómetro</button><span id="hrConnectionStatus" class="muted small" style="grid-column:1/-1" aria-live="polite">Sensor no conectado</span><button id="checkUpdates" class="alt" type="button" style="grid-column:1/-1">↻ Buscar actualizaciones</button>
 <button id="forceRefresh" class="alt" type="button" style="grid-column:1/-1">↻ Recargar versión sin borrar datos</button><button id="accountLogout" class="alt" type="button" style="grid-column:1/-1">Cerrar sesión</button><p id="accountUser" class="muted small" style="grid-column:1/-1"></p><p id="accountSyncState" class="muted small" role="status" style="grid-column:1/-1"></p><span id="updateStatus" class="muted small" style="grid-column:1/-1" aria-live="polite"></span><span id="audioStatus" class="muted small" aria-live="polite">Audio sin comprobar</span><details class="settings-data"><summary>Datos</summary><div class="settings-data-actions"><button id="backupButton" class="alt">↓ Copia de seguridad</button><input id="restoreFile" class="hidden" type="file" accept=".json,application/json" aria-label="Seleccionar copia de seguridad GG Mobile"></div></details><button id="addLocalProfile" type="button" class="alt settings-wide">Añadir perfil</button><button id="editLocalProfile" type="button" class="alt settings-wide hidden">Editar nombre del perfil</button><button id="deleteLocalProfile" type="button" class="danger settings-wide hidden">Eliminar perfil actual</button><p id="profileActionStatus" class="muted small settings-wide hidden" role="status"></p><p id="appVersion" class="muted small settings-wide"></p></div></div></header><div id="updateBanner" class="panel hidden" style="border:1px solid var(--accent,#dbc396)"><div class="row"><span id="updateBannerText">Hay una versión nueva de GG Mobile</span><button id="applyUpdate" type="button">Actualizar ahora</button></div></div>
+<div id="appPages">
 <section id="library"><div class="panel"><h2 class="library-title">Mis entrenamientos</h2><div id="localProfilePanel">
 <label for="localProfileSelect">Perfil<select id="localProfileSelect"></select></label>
 <details id="hrShortcut" class="hidden" data-connected="false">
@@ -1968,6 +1980,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  <div id="completedSummaryBody"></div>
  <div class="buttons"><button id="completedSummaryEdit" class="alt hidden" type="button" aria-pressed="false">Editar pizarra final</button><button id="completedSummaryHome" type="button">Volver al inicio</button><button id="completedSummaryHistory" class="alt" type="button">Ver historial</button></div>
 </div></section>
+</div>
 <dialog id="exerciseResultDialog" aria-labelledby="exerciseResultTitle">
  <form id="exerciseResultForm">
   <h2 id="exerciseResultTitle">Editar resultado</h2>
@@ -2635,11 +2648,11 @@ const ggLibrary = {
 const COACH_CHECKPOINT_KEY='gg-coach-checkpoint-v1';
 let coachGuided=false, coachStations=null, coachPreviousTv=false, editingClass=false;
 let coachRun=null, lastCoachSave=0;
-function show(v){if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations'].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(v==='library'){
+function show(v){const changedView=v!==view;if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations'].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(v==='library'){
   if(usesWorkoutCloud&&!session&&appStorage.getItem(KEY)!==ggLibraryRaw)load();
   renderLibrary();
 }
-if(usesWorkoutCloud&&v!=='editor'&&v!=='guided')ggCloud?.schedule();if(v==='board')renderBoard();if(v==='guided')renderGuided();syncPrestartOverlay();if(v==='history')renderHistory();refreshHeart()}
+if(usesWorkoutCloud&&v!=='editor'&&v!=='guided')ggCloud?.schedule();if(v==='board')renderBoard();if(v==='guided')renderGuided();syncPrestartOverlay();if(v==='history')renderHistory();refreshHeart();if(changedView)$('appPages').scrollTop=0}
 function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 $('historyButton').onclick=()=>{if(isHF)show('history');else openPlannedCalendar()};$('historyBack').onclick=()=>show('library');function groupHistoricalItems(items,workout){const enriched=items.map((item,i)=>({...item}));const noBlocks=enriched.every(item=>!item.block||item.block==='Ejercicios');if(!noBlocks)return enriched;
 const current=workout?.blocks?.flatMap(b=>b.items.map(raw=>({raw,block:b.name})))||[];
@@ -3077,7 +3090,7 @@ function selectHistoryView(stats){
 $('historyStatsTab').onclick=()=>{
  selectHistoryView(!historyStatsOpen);
  $('historyStatsTab').focus({preventScroll:true});
- window.scrollTo(0,0);
+ scrollAppToTop();
 };
 let historyStatsSection='weekly';
 const historyStatsTabs=[
@@ -3307,7 +3320,7 @@ function openPlannedCalendar(date=null){
  historyMonth=new Date(month.getFullYear(),month.getMonth(),1);
  selectHistoryView(false);
  show('history');
- window.scrollTo(0,0);
+ scrollAppToTop();
  if(date)historyDayDialog.showModal();
 }
 function openTrainingPlanner(workoutId,plan=null){
@@ -4487,13 +4500,17 @@ function parse(text){let blocks=[],current=null;for(const raw of text.split(/\r?
 $('new').onclick=()=>edit(null);$('cancel').onclick=()=>show(editing?'board':'library');
 $('save').onclick=()=>{try{const name=$('workoutName').value.trim();if(!name)throw Error('Escribe el nombre del entrenamiento');const blocks=parse($('workoutBlocks').value);const id=editing||(editingClass?'class-'+crypto.randomUUID():'w'+Date.now());if(editing&&isActiveRoutine(id))throw Error('Finaliza la sesión activa antes de modificar esta rutina');const field=$('workoutHrLimit'),rawLimit=field.value;const hrLimit=validHeartLimit(Number(rawLimit));if(field.validity.badInput||(rawLimit!==''&&hrLimit===null)){$('editorHeartOptions').open=true;field.focus();throw Error('Introduce un límite entero entre 25 y 240 ppm o deja el campo vacío');}const w={id,name,blocks};if(hrLimit!==null)w.hrLimit=hrLimit;const before=workouts;const previous=before.find(x=>x.id===id);if(editingClass){w.classPrepared=true;if(previous?.classSourceId)w.classSourceId=previous.classSourceId;}const marked=markGGWorkout(w,previous);workouts=editing?before.map(x=>x.id===id?marked:x):[...before,marked];if(!persist()){workouts=before;return}confirmWorkoutSave(marked);if(!isHF)$(editingClass?'vectorMyClasses':'vectorMyWorkouts').open=true;active=id;show('board')}catch(e){$('editorMessage').textContent=e.message}};
 $('edit').onclick=()=>edit(workouts.find(w=>w.id===active));
+function scrollAppToTop(){
+ $('appPages').scrollTop=0;
+ window.scrollTo(0,0);
+}
 function goToHome(){
  show('library');
  if(!isHF){
   const home=$('library');
   home.tabIndex=-1;
   home.focus({preventScroll:true});
-  window.scrollTo(0,0);
+  scrollAppToTop();
  }
 }
 $('back').onclick=goToHome;
@@ -5729,7 +5746,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.70';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.71';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
