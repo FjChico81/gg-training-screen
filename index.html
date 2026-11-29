@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.79</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.80</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -1670,7 +1670,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
   <path fill-rule="evenodd" d="M10 2h4l.5 3.1 1.8.8 2.6-1.8 2.8 2.8-1.8 2.6.8 1.8 3.1.5v4l-3.1.5-.8 1.8 1.8 2.6-2.8 2.8-2.6-1.8-1.8.8-.5 3.1h-4l-.5-3.1-1.8-.8-2.6 1.8-2.8-2.8 1.8-2.6-.8-1.8-3.1-.5v-4l3.1-.5.8-1.8-1.8-2.6 2.8-2.8 2.6 1.8 1.8-.8L10 2zM12 10.3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" transform="translate(1.8 0.4) scale(.85)"/>
  </svg>
 </button><div id="settingsPanel" class="tools-inner hidden"><button id="closeSettings" class="alt" type="button" style="grid-column:1/-1">✕ Cerrar ajustes</button>
-<button id="restoreButton" class="alt settings-wide" type="button">↑ Restaurar copia</button><button id="soundToggle" class="alt">🔊 Avisos activados</button><button id="soundTest" class="alt">♪ Probar sonido</button><button id="wakeToggle" class="alt" type="button" style="grid-column:1/-1">☀ Mantener pantalla activa: activado</button><span id="wakeStatus" class="muted small" style="grid-column:1/-1" aria-live="polite">Pendiente de iniciar sesión</span><button id="connectHr" class="alt" type="button" style="grid-column:1/-1">♥ Conectar pulsómetro Bluetooth</button><button id="disconnectHr" class="alt hidden" type="button" style="grid-column:1/-1">Desconectar pulsómetro</button><span id="hrConnectionStatus" class="muted small" style="grid-column:1/-1" aria-live="polite">Sensor no conectado</span><button id="checkUpdates" class="alt" type="button" style="grid-column:1/-1">↻ Buscar actualizaciones</button>
+<button id="restoreButton" class="alt settings-wide" type="button">↑ Restaurar copia</button><button id="soundToggle" class="alt">🔊 Avisos activados</button><button id="exerciseVoiceToggle" class="alt settings-wide hidden" type="button" aria-pressed="false">Anunciar ejercicios por voz</button><button id="soundTest" class="alt">♪ Probar sonido</button><button id="wakeToggle" class="alt" type="button" style="grid-column:1/-1">☀ Mantener pantalla activa: activado</button><span id="wakeStatus" class="muted small" style="grid-column:1/-1" aria-live="polite">Pendiente de iniciar sesión</span><button id="connectHr" class="alt" type="button" style="grid-column:1/-1">♥ Conectar pulsómetro Bluetooth</button><button id="disconnectHr" class="alt hidden" type="button" style="grid-column:1/-1">Desconectar pulsómetro</button><span id="hrConnectionStatus" class="muted small" style="grid-column:1/-1" aria-live="polite">Sensor no conectado</span><button id="checkUpdates" class="alt" type="button" style="grid-column:1/-1">↻ Buscar actualizaciones</button>
 <button id="forceRefresh" class="alt" type="button" style="grid-column:1/-1">↻ Recargar versión sin borrar datos</button><button id="accountLogout" class="alt" type="button" style="grid-column:1/-1">Cerrar sesión</button><p id="accountUser" class="muted small" style="grid-column:1/-1"></p><p id="accountSyncState" class="muted small" role="status" style="grid-column:1/-1"></p><span id="updateStatus" class="muted small" style="grid-column:1/-1" aria-live="polite"></span><span id="audioStatus" class="muted small" aria-live="polite">Audio sin comprobar</span><details class="settings-data"><summary>Datos</summary><div class="settings-data-actions"><button id="backupButton" class="alt">↓ Copia de seguridad</button><input id="restoreFile" class="hidden" type="file" accept=".json,application/json" aria-label="Seleccionar copia de seguridad GG Mobile"></div></details><button id="addLocalProfile" type="button" class="alt settings-wide">Añadir perfil</button><button id="editLocalProfile" type="button" class="alt settings-wide hidden">Editar nombre del perfil</button><button id="deleteLocalProfile" type="button" class="danger settings-wide hidden">Eliminar perfil actual</button><p id="profileActionStatus" class="muted small settings-wide hidden" role="status"></p><p id="appVersion" class="muted small settings-wide"></p></div></div></header><div id="updateBanner" class="panel hidden" style="border:1px solid var(--accent,#dbc396)"><div class="row"><span id="updateBannerText">Hay una versión nueva de GG Mobile</span><button id="applyUpdate" type="button">Actualizar ahora</button></div></div>
 <div id="appPages">
 <section id="library"><div class="panel"><h2 class="library-title">Mis entrenamientos</h2><div id="localProfilePanel">
@@ -2765,7 +2765,7 @@ function show(v){const changedView=v!==view;
   exerciseLibrary.classList.remove('hidden');
  }
  if(exerciseLibrary.parentElement===$('appPages'))exerciseLibrary.classList.toggle('hidden',v!=='exerciseLibrary');
-if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations',...(!isHF?VECTOR_HOME_PAGES:[])].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(isLibraryView()){
+if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){stopExerciseVoice();clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations',...(!isHF?VECTOR_HOME_PAGES:[])].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(isLibraryView()){
   if(usesWorkoutCloud&&!session&&appStorage.getItem(KEY)!==ggLibraryRaw)load();
   renderLibrary();
 }
@@ -4255,7 +4255,7 @@ function plannedTransition(current,next){
  if(current.vector)return current.vector.transitionRest;
  return next.strength&&!getForTimeAt(step)&&!getAmrapAt(step)?exerciseRestSeconds:null;
 }
-function renderGuided(){const a=steps();if(!a.length){show('library');return}const info=getAmrapAt(step),ft=getForTimeAt(step);renderRoundClock(a,info);updateAmrapDisplay();$('ftStatus').classList.toggle('hidden',!ft);if(ft)$('ftStatus').textContent='FOR TIME · '+formatSeconds(Math.floor(ftElapsed))+(ft.limit?' / '+formatSeconds(ft.limit):'');$('position').textContent=info?'AMRAP · RONDA '+(amrapRounds+1)+' · EJERCICIO '+(step-info.start+1)+' DE '+info.count:'EJERCICIO '+(step+1)+' DE '+a.length+' · '+a[step].block.toUpperCase();$('current').textContent=a[step].strength?a[step].label.split(/\s+[·•]\s+/)[0]:a[step].label;const drawing=$('vectorCurrentIllustration');drawing.parentElement.classList.toggle('has-vector-illustration',renderVectorIllustration(drawing,active,step,a[step].label));$('targetSummary').textContent=a[step].vector?vectorDose(a[step].vector):a[step].strength?(a[step].strength.sets+' series × '+a[step].strength.reps+' rep · '+(a[step].strength.weight===null?'Peso libre':strengthWeightText(a[step].strength.weight,a[step].strength.weightBasis))+' · RIR '+(a[step].strength.rir??'—')):'';const guidance=a[step].instructions||'';
+function renderGuided(){const a=steps();if(!a.length){show('library');return}announceCurrentExercise(a[step]);const info=getAmrapAt(step),ft=getForTimeAt(step);renderRoundClock(a,info);updateAmrapDisplay();$('ftStatus').classList.toggle('hidden',!ft);if(ft)$('ftStatus').textContent='FOR TIME · '+formatSeconds(Math.floor(ftElapsed))+(ft.limit?' / '+formatSeconds(ft.limit):'');$('position').textContent=info?'AMRAP · RONDA '+(amrapRounds+1)+' · EJERCICIO '+(step-info.start+1)+' DE '+info.count:'EJERCICIO '+(step+1)+' DE '+a.length+' · '+a[step].block.toUpperCase();$('current').textContent=a[step].strength?a[step].label.split(/\s+[·•]\s+/)[0]:a[step].label;const drawing=$('vectorCurrentIllustration');drawing.parentElement.classList.toggle('has-vector-illustration',renderVectorIllustration(drawing,active,step,a[step].label));$('targetSummary').textContent=a[step].vector?vectorDose(a[step].vector):a[step].strength?(a[step].strength.sets+' series × '+a[step].strength.reps+' rep · '+(a[step].strength.weight===null?'Peso libre':strengthWeightText(a[step].strength.weight,a[step].strength.weightBasis))+' · RIR '+(a[step].strength.rir??'—')):'';const guidance=a[step].instructions||'';
 $('guidedInstructions').textContent=guidance?'INDICACIONES: '+guidance:'';
 $('guidedInstructions').classList.toggle('hidden',!guidance);
 renderStepCountdown(a[step]);$('next').textContent='Siguiente: '+(info?(step===info.end?a[info.start].label+' · siguiente ronda':a[step+1].label):(a[step+1]?.label||'Fin del entrenamiento'));$('prev').disabled=step===0;$('pause').textContent=paused?'Reanudar':'Pausar';$('advance').textContent=info?'✓ Ejercicio completado':step===a.length-1?'Terminar sesión':!isHF&&!coachGuided&&isProgrammedRest(a[step])?'Omitir descanso':'Siguiente ▶';$('status').textContent=paused?'Sesión pausada':'Sesión en curso';renderSeries();renderActual();$('quickAdvance').textContent=$('advance').textContent;$('quickAdvance').disabled=$('advance').disabled;$('quickPause').textContent=$('pause').textContent;renderTvExercises(a,info,ft)}
@@ -5543,6 +5543,7 @@ function updateAmrapDisplay(){const info=getAmrapAt(step),out=$('amrapStatus');o
 function finishAmrapBlock(info){amrapResults.push({name:info.name,limit:info.limit,rounds:amrapRounds,partial:step-info.start,exerciseCount:info.count,elapsed:Math.min(info.limit,amrapElapsed)});amrapElapsed=0;amrapRounds=0;amrapLastBlock=null;amrapCurrent=null;stepElapsed=0;restRemaining=0;restRunning=false;if(info.end>=steps().length-1){if(!archiveSession())return;session=false;paused=true;saveSession();void releaseWakeLock();openSessionSummary()}else{step=info.end+1;saveSession();show('guided')}}
 function finishExerciseTransition(){if(!session||transitionTo===null)return;const target=transitionTo;transitionTo=null;restRemaining=0;restRunning=false;step=target;stepElapsed=0;editingSet=-1;saveSession();if(view==='guided'){setSessionExtrasOpen(false);renderGuided()}else if(view==='board')renderBoard()}
 function nextStep(skipStrength=false,automatic=false){if(prestartRemaining>0)return;if(transitionTo!==null)return;rememberHybridSplit(automatic);editingSet=-1;const ft=getForTimeAt(step);if(ft){if(step===ft.end)finishForTime(ft,true);else{step++;stepElapsed=0;saveSession();renderGuided()}return}const info=getAmrapAt(step);if(info){if(step===info.end){amrapRounds++;step=info.start}else step++;stepElapsed=0;restRemaining=0;restRunning=false;saveSession();renderGuided();return}const a=currentStrength();if(skipStrength!==true&&a&&(seriesLog[step]||[]).length<a.sets){alert('Completa las series programadas antes de avanzar');return}restRemaining=0;restRunning=false;if(step===steps().length-1){if(!archiveSession())return;session=false;paused=true;saveSession();openSessionSummary()}else{step++;stepElapsed=0;saveSession();if(view==='guided')renderGuided();else if(view==='board')renderBoard()}}function beginTrainingSession(planId=null,strengthDraft={}){
+ stopExerciseVoice();spokenExercise=null;
  copiedStrengthSets=strengthDraft;
  sessionTrainingPlanId=!isHF&&!coachGuided&&typeof planId==='string'?planId:null;
  boardTrainingPlanId=null;
@@ -5635,7 +5636,7 @@ function playTone(final=false){
  if(!audioCtx||audioCtx.state!=='running')return false;
  try{
   const oscillator=audioCtx.createOscillator(),gain=audioCtx.createGain(),now=audioCtx.currentTime;
-  const duration=final?0.9:0.23;
+  const duration=final?finalCountdownToneSeconds:0.23;
   oscillator.type='square';
   oscillator.frequency.setValueAtTime(final?880:650,now);
   gain.gain.setValueAtTime(0.0001,now);
@@ -5649,9 +5650,13 @@ function playTone(final=false){
   return true;
  }catch(e){audioStatus('Error de reproducción: '+e.message);return false}
 }
+const finalCountdownToneSeconds=0.9;
 function beep(final=false){
  if(!soundEnabled)return;
- if(audioCtx?.state==='running')playTone(final);
+ if(audioCtx?.state==='running'){
+  if(exerciseUtterance)stopExerciseVoice();
+  if(playTone(final))countdownToneUntil=Date.now()+(final?finalCountdownToneSeconds:0.23)*1000+40;
+ }
  else audioStatus('Audio no activo: vuelve al entrenamiento y toca un control.');
 }
 function updateCountdownSignal(duration,before,after){
@@ -5659,9 +5664,69 @@ function updateCountdownSignal(duration,before,after){
  const current=Math.ceil(Math.max(0,duration-after));
  if(current<previous&&current<=3)beep(current===0);
 }
+const exerciseVoiceToggle=$('exerciseVoiceToggle');
+const exerciseVoice=window.speechSynthesis;
+let exerciseVoiceEnabled=false, spokenExercise=null, exerciseVoiceTimer=0, exerciseUtterance=null, countdownToneUntil=0;
+try{exerciseVoiceEnabled=localStorage.getItem('hf-exercise-voice')==='true'}catch{}
+function stopExerciseVoice(){
+ clearTimeout(exerciseVoiceTimer);
+ exerciseVoiceTimer=0;
+ if(exerciseUtterance){
+  exerciseUtterance=null;
+  exerciseVoice.cancel();
+ }
+}
+function speakExerciseText(text){
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang='es-ES';
+ exerciseUtterance=utterance;
+ utterance.onend=utterance.onerror=()=>{if(exerciseUtterance===utterance)exerciseUtterance=null};
+ exerciseVoice.speak(utterance);
+ return utterance;
+}
+function canAnnounceExercise(){
+ return exerciseVoiceEnabled&&soundEnabled&&session&&view==='guided'&&!paused&&!restRunning
+  &&prestartRemaining<=0&&transitionTo===null&&document.visibilityState==='visible';
+}
+function announceCurrentExercise(exercise){
+ if(!exerciseVoice||typeof SpeechSynthesisUtterance!=='function'||isHF)return;
+ const key=sessionWorkout+'|'+step;
+ if(!canAnnounceExercise()||!exercise?.label||isProgrammedRest(exercise)){
+  stopExerciseVoice();
+  return;
+ }
+ if(key===spokenExercise)return;
+ stopExerciseVoice();
+ exerciseVoiceTimer=setTimeout(function announceAfterTone(){
+  exerciseVoiceTimer=0;
+  if(!canAnnounceExercise()||key!==sessionWorkout+'|'+step)return;
+  const wait=countdownToneUntil-Date.now();
+  if(wait>0){exerciseVoiceTimer=setTimeout(announceAfterTone,wait);return}
+  spokenExercise=key;
+  const label=exercise.label.split(' | ')[0].replace(/\s+·\s+Ronda \d+\/\d+$/i,'').trim();
+  if(label)speakExerciseText('Ahora, '+label);
+ },0);
+}
+function updateExerciseVoiceToggle(){
+ exerciseVoiceToggle.setAttribute('aria-pressed',String(exerciseVoiceEnabled));
+ exerciseVoiceToggle.textContent='Anunciar ejercicios por voz · '+(exerciseVoiceEnabled?'Sí':'No');
+}
+if(!isHF&&exerciseVoice&&typeof SpeechSynthesisUtterance==='function'){
+ exerciseVoiceToggle.classList.remove('hidden');
+ updateExerciseVoiceToggle();
+ exerciseVoiceToggle.onclick=()=>{
+  exerciseVoiceEnabled=!exerciseVoiceEnabled;
+  try{localStorage.setItem('hf-exercise-voice',String(exerciseVoiceEnabled))}catch{}
+  stopExerciseVoice();
+  updateExerciseVoiceToggle();
+  if(exerciseVoiceEnabled&&soundEnabled&&!session)speakExerciseText('Avisos por voz activados');
+ };
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopExerciseVoice()});
+}
+
 try{soundEnabled=appStorage.getItem('gg-sound-enabled')!=='false'}catch(e){}
 function updateSoundButton(){$('soundToggle').textContent=soundEnabled?'🔊 Avisos activados':'🔇 Avisos silenciados'}
-$('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;try{appStorage.setItem('gg-sound-enabled',String(soundEnabled))}catch(e){}if(soundEnabled)initAudio();updateSoundButton()};
+$('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;try{appStorage.setItem('gg-sound-enabled',String(soundEnabled))}catch(e){}if(soundEnabled)initAudio();else stopExerciseVoice();updateSoundButton()};
 $('soundTest').onclick=async()=>{const ok=await initAudio();if(ok){playTone(false);audioStatus('Prueba enviada · comprueba volumen y salida de audio')}};
 $('start').addEventListener('click',()=>{void initAudio()});$('resume').addEventListener('click',()=>{void initAudio()});$('pause').addEventListener('click',()=>{void initAudio()});
 updateSoundButton();
@@ -6047,7 +6112,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.79';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.80';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
