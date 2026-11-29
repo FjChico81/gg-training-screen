@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.77</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.78</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -2466,7 +2466,7 @@ function setupVectorHome(){
  favorites.setAttribute('aria-controls','saved');
  favorites.onclick=()=>{hfFavoritesOnly=!hfFavoritesOnly;renderLibrary()};
  libraryFilters.append(favorites);
- saved.append($('new'),assignedRoutines,libraryFilters,$('saved'));
+ saved.append($('new'),$('hfImportWorkout'),assignedRoutines,libraryFilters,$('saved'));
  void import('./src/hf-class-organization.mjs?v=2.9.64').then(tools=>{
    hfClubTools=tools;
    if(isLibraryView())renderLibrary();
@@ -4632,7 +4632,7 @@ function sharedHFWorkout(data){
  if(limit!==null)workout.hrLimit=limit;
  return workout;
 }
-if(isHF){
+if(document.documentElement.dataset.workoutSharing==='hf'){
  $('hfImportWorkout').classList.remove('hidden');
  $('hfShareWorkout').classList.remove('hidden');
  $('hfShareWorkout').onclick=async()=>{
@@ -6045,7 +6045,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.77';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.78';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
