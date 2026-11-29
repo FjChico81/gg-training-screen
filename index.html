@@ -2677,7 +2677,7 @@ function setupHF(){
  $('updateBannerText').textContent='Hay una versión nueva de HF';
  $('restoreFile').setAttribute('aria-label','Seleccionar copia de seguridad HF');
  // HF-only progressive navigation enhancement; keep existing engine and IDs.
- void import('./src/hf-mobile-navigation.mjs?v=3.0.15').then(({mountHFMobileNavigation})=>{
+ void import('./src/hf-mobile-navigation.mjs?v=3.0.26').then(({mountHFMobileNavigation})=>{
    hfMobileNavigation=mountHFMobileNavigation(document,{profileLabel:localProfile.name});
    updateHFTheme();
    refreshHFHome();
@@ -6045,7 +6045,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.77';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.77';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
