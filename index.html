@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.75</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.76</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -625,6 +625,12 @@ body:not(.coach-guided) #guided[data-athlete-action="rest"] #quickAdvance{
 }
 .vector-home-page-heading{margin-bottom:12px}
 .vector-home-page-heading h2{margin:0}
+.gym-routine-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 0 10px}
+.gym-routine-options button{min-height:44px;margin:0;padding:6px 4px;font-size:clamp(12px,3.5vw,15px)}
+.gym-routine-options button[aria-pressed="true"]{background:#ffe8dd;color:#692912;border:1px solid #b74b22}
+.gym-routine-options small{display:block;margin-top:2px;font-weight:500}
+.gym-routine-card{margin:8px 0}
+.gym-routine-card>summary{padding-block:6px;cursor:pointer;font-weight:750}
 .vector-home-icon{
  display:grid;place-items:center;width:42px;height:42px;border-radius:11px;
  background:#fff0e9;color:#9b3d00;font-size:22px;line-height:1;
@@ -2210,28 +2216,71 @@ function renderVectorRoutines(){
  const target=$('vectorRoutines');
  if(!vectorRoutines.length||target.childElementCount)return;
  target.classList.remove('hidden');
- for(const level of ['Principiante','Intermedio','Avanzado']){
-   const section=node('details','','tools-details');
-   section.append(node('summary',level));
-   for(const routine of vectorRoutines.filter(routine=>routine.level===level)){
-     const card=node('details','','tile');
-     card.append(node('summary',routine.name+' · '+routine.days.length+' días'));
-     if(routine.notes)card.append(node('p',routine.notes,'muted small'));
-     for(const day of routine.days){
-       const row=node('div','','workout-row');
-       const title='Día '+day.number+(day.focus?' · '+day.focus:'');
-       row.append(node('strong',title));
-       const button=node('button','Abrir');
-       button.type='button';
-       button.setAttribute('aria-label','Abrir '+routine.name+' · '+title);
-       button.onclick=()=>openWorkout(day.id);
-       row.append(button);
-       card.append(row);
-     }
-     section.append(card);
-   }
-   target.append(section);
+ const levels=['Principiante','Intermedio','Avanzado'];
+ const groups=[['hombre','Hombres'],['mujer','Mujeres'],['general','General']];
+ const classify=routine=>routine.name.startsWith('Hombre ')?'hombre':routine.name.startsWith('Mujer ')?'mujer':'general';
+ let level=levels[0],group='';
+ const levelsBar=node('div','','gym-routine-options');
+ levelsBar.id='gymLevels';
+ levelsBar.setAttribute('role','group');levelsBar.setAttribute('aria-label','Nivel de rutina');
+ const groupsBar=node('div','','gym-routine-options');
+ groupsBar.id='gymGroups';
+ groupsBar.setAttribute('role','group');groupsBar.setAttribute('aria-label','Grupo de rutinas');
+ const status=node('p','','muted small');
+ status.setAttribute('role','status');
+ const list=node('div');
+ list.id='gymRoutineList';
+ for(const name of levels){
+  const button=node('button',name,'alt');
+  button.type='button';button.dataset.level=name;
+  button.setAttribute('aria-controls',groupsBar.id);
+  button.onclick=()=>{level=name;renderGroups()};
+  levelsBar.append(button);
  }
+ function renderRoutines(available){
+  for(const button of groupsBar.children)button.setAttribute('aria-pressed',String(button.dataset.group===group));
+  list.replaceChildren();
+  const routines=available.filter(routine=>classify(routine)===group);
+  status.textContent=group?(routines.length===1?'1 rutina':routines.length+' rutinas'):'Elige un grupo para ver sus rutinas.';
+  for(const routine of routines){
+   const card=node('details','','tile gym-routine-card');
+   card.append(node('summary',routine.name+' · '+routine.days.length+' días'));
+   card.addEventListener('toggle',()=>{
+    if(card.open&&card.isConnected)for(const other of list.children)if(other!==card)other.open=false;
+   });
+   if(routine.notes)card.append(node('p',routine.notes,'muted small'));
+   for(const day of routine.days){
+    const row=node('div','','workout-row');
+    const title='Día '+day.number+(day.focus?' · '+day.focus:'');
+    row.append(node('strong',title));
+    const button=node('button','Abrir');
+    button.type='button';
+    button.setAttribute('aria-label','Abrir '+routine.name+' · '+title);
+    button.onclick=()=>openWorkout(day.id);
+    row.append(button);card.append(row);
+   }
+   list.append(card);
+  }
+ }
+ function renderGroups(){
+  const available=vectorRoutines.filter(routine=>routine.level===level);
+  if(!available.some(routine=>classify(routine)===group))group='';
+  for(const button of levelsBar.children)button.setAttribute('aria-pressed',String(button.dataset.level===level));
+  groupsBar.replaceChildren();
+  for(const [key,label] of groups){
+   const size=available.filter(routine=>classify(routine)===key).length;
+   if(!size)continue;
+   const button=node('button',label,'alt');
+   button.type='button';button.dataset.group=key;
+   button.append(node('small',size+' '+(size===1?'rutina':'rutinas')));
+   button.setAttribute('aria-controls',list.id);
+   button.onclick=()=>{group=key;renderRoutines(available)};
+   groupsBar.append(button);
+  }
+  renderRoutines(available);
+ }
+ target.append(levelsBar,groupsBar,status,list);
+ renderGroups();
 }
 const backupFormat=isHF?'HF-backup':'GG-Mobile-backup';
 const LOCAL_PROFILES_KEY=isHF?'hf-profiles-v1':'gg-profiles-v1';
@@ -5924,7 +5973,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.75';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.76';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
