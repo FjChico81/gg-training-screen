@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.71</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.72</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -298,6 +298,16 @@ if(new URLSearchParams(location.search).get('app')==='hf'){
 #exerciseLibraryOpen{margin:5px 0 8px}
 .exercise-library-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
 .exercise-library-filters select{min-width:0}
+.exercise-library-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:8px}
+.exercise-library-categories button{min-height:44px;margin:0;padding:8px;border:1px solid var(--line);background:var(--surface,#f5f5f5);color:var(--text);font-size:14px;text-align:left}
+.exercise-library-categories button span{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.exercise-library-path{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.exercise-library-path button,.exercise-results-pages button{min-height:44px;margin:0;padding:6px 10px;font-size:14px}
+.exercise-results-pages{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}
+.exercise-results-pages button:disabled{opacity:.45}
+@media (max-width:767px), (orientation:landscape) and (max-height:540px){
+ html:not([data-edition="hf"]) #exerciseLibraryBack{display:none}
+}
 .exercise-library-entry{border:1px solid var(--line,#536874);border-radius:10px;margin:7px 0}
 .exercise-library-entry summary{cursor:pointer;padding:11px 12px;font-weight:700;overflow-wrap:anywhere}
 .exercise-library-content{padding:0 12px 10px}
@@ -1654,11 +1664,15 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 <option value="Todos">Todos los tipos</option><option>Fuerza</option><option>Híbrido</option><option>EMOM</option><option>AMRAP</option><option>Intervalos</option><option>Otros</option>
 </select></div><div id="saved"></div><section id="vectorRoutines" class="hidden"></section></div></section>
 <section id="exerciseLibrary" class="hidden"><div class="panel">
-<div class="row"><h2>Biblioteca de ejercicios</h2><button id="exerciseLibraryBack" type="button" class="alt">Inicio</button></div>
+<div class="row"><h2 id="exerciseLibraryTitle" tabindex="-1">Biblioteca de ejercicios</h2><button id="exerciseLibraryBack" type="button" class="alt">Inicio</button></div>
 <label for="exerciseLibrarySearch">Buscar por nombre o alias</label><input id="exerciseLibrarySearch" type="search" placeholder="Ej.: dominadas, pull ups, remo…" autocomplete="off">
-<div class="exercise-library-filters">
-<div><label for="exerciseLibraryGroup">Grupo</label><select id="exerciseLibraryGroup"><option value="">Todos los grupos</option></select></div>
-<div><label for="exerciseLibraryMovement">Movimiento</label><select id="exerciseLibraryMovement"></select></div>
+<div id="exerciseLibraryCategories" class="exercise-library-categories" role="group" aria-label="Categorías de ejercicios"></div>
+<div id="exerciseLibraryRefine" class="hidden">
+ <div class="exercise-library-path"><strong id="exerciseLibraryCategoryName"></strong><button id="exerciseLibraryReset" type="button" class="alt">Ver categorías</button></div>
+ <div class="exercise-library-filters">
+  <div><label for="exerciseLibraryGroup">Categoría</label><select id="exerciseLibraryGroup"><option value="">Todas las categorías</option></select></div>
+  <div><label for="exerciseLibraryMovement">Movimiento</label><select id="exerciseLibraryMovement"></select></div>
+ </div>
 </div>
 <p id="exerciseLibraryCount" class="muted small" aria-live="polite"></p>
 <div id="exerciseLibraryResults"></div>
@@ -1782,6 +1796,8 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 <summary>Elegir GIF de la biblioteca</summary>
 <label for="techniqueSearch">Buscar ejercicio</label>
 <input id="techniqueSearch" type="search" placeholder="Ej.: press con mancuernas" autocomplete="off">
+<label for="techniqueCategory">Categoría</label><select id="techniqueCategory"><option value="">Todas las categorías</option></select>
+<p id="techniqueCount" class="muted small" aria-live="polite"></p>
 <label for="techniqueChoice">Demostración</label>
 <select id="techniqueChoice"></select>
 <img id="techniquePickerImage" class="hidden" alt="">
@@ -2409,6 +2425,7 @@ function setupVectorHome(){
  routines.append(vectorHomeSummary('Rutinas GYM','▦',node('small',vectorRoutines.length+' rutinas · 3 niveles')));
  $('vectorRoutines').before(routines);
  routines.append($('vectorRoutines'));
+ routines.after($('exerciseLibraryOpen'));
 
  mountEditorExerciseLibrary('vectorEditorLibrary');
 }
@@ -2437,8 +2454,18 @@ function mountEditorExerciseLibrary(id){
  drawer.id=id;
  const entry=$('exerciseLibraryOpen');
  drawer.append(node('summary',entry.textContent),library);
- entry.remove();
  $('editor').querySelector('h2').after(drawer);
+ if(isHF)entry.remove();
+ else{
+  entry.onclick=()=>{
+   $('appPages').insertBefore(library,$('history'));
+   $('exerciseLibraryBack').parentElement.classList.remove('hidden');
+   resetExerciseLibrary();
+   show('exerciseLibrary');
+   $('exerciseLibraryTitle').focus({preventScroll:true});
+  };
+  $('exerciseLibraryBack').onclick=goToHome;
+ }
  $('exerciseLibraryBack').parentElement.classList.add('hidden');
  library.classList.remove('hidden');
  drawer.addEventListener('toggle',()=>{if(drawer.open)renderExerciseLibrary()});
@@ -2648,7 +2675,15 @@ const ggLibrary = {
 const COACH_CHECKPOINT_KEY='gg-coach-checkpoint-v1';
 let coachGuided=false, coachStations=null, coachPreviousTv=false, editingClass=false;
 let coachRun=null, lastCoachSave=0;
-function show(v){const changedView=v!==view;if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations'].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(v==='library'){
+function show(v){const changedView=v!==view;
+ const exerciseLibrary=$('exerciseLibrary');
+ if(v==='editor'&&!isHF&&exerciseLibrary.parentElement===$('appPages')){
+  $('vectorEditorLibrary').append(exerciseLibrary);
+  $('exerciseLibraryBack').parentElement.classList.add('hidden');
+  exerciseLibrary.classList.remove('hidden');
+ }
+ if(exerciseLibrary.parentElement===$('appPages'))exerciseLibrary.classList.toggle('hidden',v!=='exerciseLibrary');
+if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations'].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(v==='library'){
   if(usesWorkoutCloud&&!session&&appStorage.getItem(KEY)!==ggLibraryRaw)load();
   renderLibrary();
 }
@@ -5746,7 +5781,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.71';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.72';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
@@ -5968,49 +6003,136 @@ for(const exercise of EXERCISE_NAMES){
 }
 let v2TechniqueId='';
 
+function fillExerciseCategories(select){
+ for(const name of EXERCISE_CATEGORIES)select.append(node('option',name));
+}
+function findCatalogExercises(query,category='',movement='',gifOnly=false){
+ const search=exerciseSearchText(query);
+ const terms=search.split(' ').filter(Boolean);
+ const ranked=[];
+ for(const exercise of EXERCISE_NAMES){
+  if((category&&exercise.category!==category)||(movement&&exercise.movement!==movement)
+   ||(gifOnly&&!exercise.gif)||!terms.every(term=>exercise.search.includes(term)))continue;
+  let rank=0;
+  if(search){
+   const names=[exercise.label,...exercise.aliases].map(exerciseSearchText);
+   rank=names.includes(search)?0:names.some(name=>name.startsWith(search))?1:2;
+  }
+  ranked.push({exercise,rank});
+ }
+ return ranked.sort((a,b)=>a.rank-b.rank||a.exercise.label.localeCompare(b.exercise.label,'es'))
+  .map(({exercise})=>exercise);
+}
+function createExercisePager(change){
+ const element=node('div','','exercise-results-pages hidden');
+ const previous=node('button','‹ Anterior','alt');
+ const next=node('button','Siguiente ›','alt');
+ const count=node('span','','muted small');
+ previous.type=next.type='button';
+ previous.onclick=()=>change(-1);
+ next.onclick=()=>change(1);
+ element.append(previous,count,next);
+ return {element,render(matches,page,pageSize){
+  const pages=Math.max(1,Math.ceil(matches.length/pageSize));
+  page=Math.max(0,Math.min(pages-1,page));
+  element.classList.toggle('hidden',pages===1);
+  previous.disabled=page===0;
+  next.disabled=page===pages-1;
+  count.textContent=(page+1)+' / '+pages;
+  return {page,items:matches.slice(page*pageSize,(page+1)*pageSize)};
+ }};
+}
+let exerciseLibraryPage=0;
+let exerciseLibraryPager;
 function exerciseLibraryFilters(){
  const group=$('exerciseLibraryGroup').value;
  const movement=$('exerciseLibraryMovement'),previous=movement.value;
- const values=[...new Set(EXERCISE_NAMES.filter(exercise=>!group||exercise.category===group).map(exercise=>exercise.movement))].sort((a,b)=>a.localeCompare(b,'es'));
+ const values=[...new Set(EXERCISE_NAMES.filter(exercise=>!group||exercise.category===group).map(exercise=>exercise.movement))]
+  .sort((a,b)=>a.localeCompare(b,'es'));
  const all=node('option','Todos los movimientos');all.value='';
  movement.replaceChildren(all,...values.map(value=>node('option',value)));
  if(values.includes(previous))movement.value=previous;
 }
 function renderExerciseLibrary(){
- const terms=exerciseSearchText($('exerciseLibrarySearch').value).split(' ').filter(Boolean);
- const group=$('exerciseLibraryGroup').value,movement=$('exerciseLibraryMovement').value;
- const matches=EXERCISE_NAMES.filter(exercise=>(!group||exercise.category===group)&&(!movement||exercise.movement===movement)&&terms.every(term=>exercise.search.includes(term)));
+ const search=$('exerciseLibrarySearch').value,group=$('exerciseLibraryGroup').value,movement=$('exerciseLibraryMovement').value;
+ const browsing=Boolean(exerciseSearchText(search)||group||movement);
+ const matches=browsing?findCatalogExercises(search,group,movement):[];
  const list=$('exerciseLibraryResults');
+ const count=$('exerciseLibraryCount');
+ $('exerciseLibraryCategories').classList.toggle('hidden',browsing);
+ $('exerciseLibraryRefine').classList.toggle('hidden',!browsing);
+ $('exerciseLibraryCategoryName').textContent=group||'Resultados de la búsqueda';
  list.replaceChildren();
- $('exerciseLibraryCount').textContent=matches.length===1?'1 ejercicio':matches.length+' ejercicios';
- if(!matches.length){list.append(node('p','Sin coincidencias.','muted'));return}
- for(const exercise of matches){
+ const paged=exerciseLibraryPager.render(matches,exerciseLibraryPage,12);
+ exerciseLibraryPage=paged.page;
+ count.textContent=browsing?(matches.length===1?'1 ejercicio':matches.length+' ejercicios'):'';
+ if(!browsing)return;
+ if(!matches.length){list.append(node('p','Sin coincidencias. Prueba otro nombre o cambia los filtros.','muted'));return}
+ for(const exercise of paged.items){
   const card=node('details','','exercise-library-entry');
   const summary=node('summary',exercise.label);
   const content=node('div','','exercise-library-content');
   content.append(node('p',exercise.category+' · '+exercise.movement,'gold small'));
   if(exercise.aliases.length)content.append(node('p','También se conoce como '+exercise.aliases.join(', ')+'.','muted small'));
+  let pic;
   if(exercise.gif){
-   const pic=node('img');pic.alt='Técnica de '+exercise.label;
+   pic=node('img');pic.alt='Técnica de '+exercise.label;
    const unavailable=node('p','No se pudo cargar el GIF.','muted hidden');
    pic.addEventListener('error',()=>{pic.classList.add('hidden');unavailable.classList.remove('hidden')});
-   card.addEventListener('toggle',()=>{
-    if(!card.open)return;
-    for(const other of list.children)if(other!==card)other.open=false;
-    if(!pic.hasAttribute('src'))pic.src=exercise.gif;
-   });
    content.append(pic,unavailable);
   }else content.append(node('p','GIF pendiente.','muted small'));
+  card.addEventListener('toggle',()=>{
+   if(!card.open||!card.isConnected)return;
+   for(const other of list.children)if(other!==card)other.open=false;
+   if(pic&&!pic.hasAttribute('src'))pic.src=exercise.gif;
+  });
   card.append(summary,content);list.append(card);
  }
 }
-function setupExerciseLibrary(){
- const group=$('exerciseLibraryGroup');
- for(const label of EXERCISE_CATEGORIES)group.append(node('option',label));
+function resetExerciseLibrary(){
+ for(const id of ['exerciseLibrarySearch','exerciseLibraryGroup','exerciseLibraryMovement'])$(id).value='';
+ exerciseLibraryPage=0;
  exerciseLibraryFilters();
- group.addEventListener('change',()=>{exerciseLibraryFilters();renderExerciseLibrary()});
- $('exerciseLibraryMovement').addEventListener('change',renderExerciseLibrary);
- $('exerciseLibrarySearch').addEventListener('input',renderExerciseLibrary);
+ renderExerciseLibrary();
+}
+function setupExerciseLibrary(){
+ const group=$('exerciseLibraryGroup'),categories=$('exerciseLibraryCategories');
+ fillExerciseCategories(group);
+ for(const name of EXERCISE_CATEGORIES){
+  const total=EXERCISE_NAMES.filter(exercise=>exercise.category===name).length;
+  const button=node('button',name);
+  button.type='button';
+  button.append(node('span',total+' ejercicios'));
+  button.onclick=()=>{
+   group.value=name;exerciseLibraryPage=0;
+   exerciseLibraryFilters();renderExerciseLibrary();
+   $('exerciseLibraryReset').focus({preventScroll:true});
+  };
+  categories.append(button);
+ }
+ const count=$('exerciseLibraryCount');
+ count.tabIndex=-1;
+ exerciseLibraryPager=createExercisePager(change=>{
+  exerciseLibraryPage+=change;
+  renderExerciseLibrary();
+  count.focus({preventScroll:true});
+  count.scrollIntoView({block:'nearest'});
+ });
+ $('exerciseLibraryResults').after(exerciseLibraryPager.element);
+ exerciseLibraryFilters();
+ group.onchange=()=>{
+  exerciseLibraryPage=0;
+  exerciseLibraryFilters();
+  renderExerciseLibrary();
+ };
+ for(const [id,event] of [['exerciseLibraryMovement','change'],['exerciseLibrarySearch','input']]){
+  $(id).addEventListener(event,()=>{exerciseLibraryPage=0;renderExerciseLibrary()});
+ }
+ $('exerciseLibraryReset').onclick=()=>{
+  resetExerciseLibrary();
+  categories.querySelector('button')?.focus({preventScroll:true});
+ };
+ renderExerciseLibrary();
 }
 function exerciseSearchText(value){
  return normalizedTechniqueLabel(value).replace(/\bpull ?ups?\b/g,'dominada').replace(/\bdominadas\b/g,'dominada');
@@ -6031,9 +6153,15 @@ function setupExercisePicker(id){
  const category=node('select');
  category.id=id+'ExerciseCategory';
  const caption=node('label','Categoría');caption.htmlFor=category.id;
- for(const name of ['Todas las categorías',...EXERCISE_CATEGORIES])category.append(node('option',name));
+ const allCategories=node('option','Todas las categorías');allCategories.value='';
+ category.append(allCategories);fillExerciseCategories(category);
  const results=node('div','','exercise-picker-results');
- panel.append(caption,category,results);holder.append(toggle,panel);input.after(holder);
+ let optionPage=0;
+ const pager=createExercisePager(change=>{
+  optionPage+=change;
+  showMatches(browsing);
+ });
+ panel.append(caption,category,results,pager.element);holder.append(toggle,panel);input.after(holder);
  function lineRange(){
   if(!multiline)return [0,input.value.length];
   const at=input.selectionStart??input.value.length;
@@ -6046,12 +6174,19 @@ function setupExercisePicker(id){
  function showMatches(browse=false){
   const [start,end]=lineRange();
   const {prefix,query,suffix}=exerciseInputParts(input.value.slice(start,end));
-  const terms=browse?[]:exerciseSearchText(query).split(' ').filter(Boolean);
-  const matches=EXERCISE_NAMES.filter(exercise=>(category.selectedIndex===0||exercise.category===category.value)&&terms.every(term=>exercise.search.includes(term)));
+  const search=browse?'':query;
+  const hasFilter=Boolean(category.value||exerciseSearchText(search));
+  const matches=hasFilter?findCatalogExercises(search,category.value):[];
+  const paged=pager.render(matches,optionPage,8);
+  optionPage=paged.page;
   results.replaceChildren();
-  if(!matches.length){results.append(node('p','Sin coincidencias. Puedes conservar el nombre escrito.','muted small'));return;}
+  results.scrollTop=0;
+  if(!matches.length){
+   results.append(node('p',hasFilter?'Sin coincidencias. Puedes conservar el nombre escrito.':'Elige una categoría o escribe el nombre del ejercicio.','muted small'));
+   return;
+  }
   for(const name of EXERCISE_CATEGORIES){
-   const group=matches.filter(exercise=>exercise.category===name);
+   const group=paged.items.filter(exercise=>exercise.category===name);
    if(!group.length)continue;
    const groupNode=node('div','','exercise-picker-group');
    groupNode.append(node('p',name,'muted small'));
@@ -6071,13 +6206,13 @@ function setupExercisePicker(id){
  }
  let browsing=false;
  input.addEventListener('input',()=>{
-  browsing=false;setOpen(true);showMatches();
+  browsing=false;optionPage=0;setOpen(true);showMatches();
  });
  toggle.addEventListener('click',()=>{
   const on=panel.classList.contains('hidden');
-  setOpen(on);if(on){browsing=true;showMatches(true);category.focus()}
+  setOpen(on);if(on){browsing=true;optionPage=0;showMatches(true);category.focus()}
  });
- category.addEventListener('change',()=>showMatches(browsing));
+ category.addEventListener('change',()=>{optionPage=0;showMatches(browsing)});
  holder.addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.preventDefault();setOpen(false);input.focus()}
  });
@@ -6109,44 +6244,56 @@ function updateTechniquePickerPreview(){
    preview.src=path;
  }else preview.removeAttribute('src');
 }
+let techniqueResultPage=0;
+const techniquePager=createExercisePager(change=>{
+ techniqueResultPage+=change;
+ filterTechniquePicker();
+ $('techniqueChoice').focus({preventScroll:true});
+});
+const techniqueGroup=$('techniqueCategory');
+fillExerciseCategories(techniqueGroup);
+$('techniqueChoice').after(techniquePager.element);
 function filterTechniquePicker(){
- const terms=exerciseSearchText($('techniqueSearch').value).split(' ').filter(Boolean);
- const choice=$('techniqueChoice');
- const previous=choice.value;
- choice.replaceChildren();
- for(const exercise of EXERCISE_NAMES){
-   if(exercise.gif&&terms.every(term=>exercise.search.includes(term))){
-     const option=node('option',exercise.label);
-     option.value=exercise.id;
-     choice.append(option);
-   }
+ const search=$('techniqueSearch').value,group=techniqueGroup.value;
+ const choice=$('techniqueChoice'),previous=choice.value;
+ const active=Boolean(exerciseSearchText(search)||group);
+ const matches=active?findCatalogExercises(search,group,'',true):[];
+ const paged=techniquePager.render(matches,techniqueResultPage,12);
+ techniqueResultPage=paged.page;
+ const placeholder=node('option',active?(matches.length?'Selecciona una demostración':'Sin coincidencias'):'Busca o elige una categoría');
+ placeholder.value='';
+ choice.replaceChildren(placeholder);
+ if(!active&&v2TechniqueId){
+  const current=node('option',GG_TECHNIQUE_CATALOG.get(v2TechniqueId));
+  current.value=v2TechniqueId;
+  choice.append(current);
  }
- if(!choice.options.length){
-   const option=node('option','No se encontraron ejercicios');
-   option.value='';
-   choice.append(option);
- }else if([...choice.options].some(option=>option.value===previous))choice.value=previous;
+ for(const exercise of paged.items){
+  const option=node('option',exercise.label);
+  option.value=exercise.id;
+  choice.append(option);
+ }
+ if(previous&&Array.from(choice.options).some(option=>option.value===previous))choice.value=previous;
+ else if(!active&&v2TechniqueId)choice.value=v2TechniqueId;
+ $('techniqueCount').textContent=active?(matches.length===1?'1 demostración':matches.length+' demostraciones'):'';
  updateTechniquePickerPreview();
 }
 function resetTechniquePicker(enabled){
  const picker=$('v2Technique');
  picker.open=false;
  picker.classList.toggle('hidden',!enabled);
- $('techniqueSearch').value='';
+ $('techniqueSearch').value=techniqueGroup.value='';
+ techniqueResultPage=0;
  $('techniqueChoice').replaceChildren();
  updateTechniquePickerPreview();
  setTechniquePickerLink('');
 }
-
 $('v2Technique').addEventListener('toggle',()=>{
- if(!$('v2Technique').open)return;
- filterTechniquePicker();
- if(v2TechniqueId&&[...$('techniqueChoice').options].some(option=>option.value===v2TechniqueId)){
-   $('techniqueChoice').value=v2TechniqueId;
-   updateTechniquePickerPreview();
- }
+ if($('v2Technique').open)filterTechniquePicker();
 });
-$('techniqueSearch').addEventListener('input',filterTechniquePicker);
+for(const [input,event] of [[$('techniqueSearch'),'input'],[techniqueGroup,'change']]){
+ input.addEventListener(event,()=>{techniqueResultPage=0;filterTechniquePicker()});
+}
 $('techniqueChoice').addEventListener('change',updateTechniquePickerPreview);
 $('techniquePickerImage').addEventListener('error',()=>{
  const preview=$('techniquePickerImage');

@@ -155,7 +155,12 @@ async function verifyVectorNavigation() {
     assert.ok(element('editor').contains(element('exerciseLibrary')));
     drawer.querySelector('summary').click();
     await new Promise(resolve => window.setTimeout(resolve, 20));
-    assert.ok(element('exerciseLibraryResults').childElementCount > 0);
+    assert.equal(element('exerciseLibraryResults').childElementCount, 0);
+    const category = element('exerciseLibraryCategories').querySelector('button');
+    assert.ok(category);
+    category.click();
+    const resultCount = element('exerciseLibraryResults').childElementCount;
+    assert.ok(resultCount > 0 && resultCount <= 12);
     drawer.querySelector('summary').click();
     assert.equal(element('workoutName').value, 'Entrenamiento nuevo');
     element('save').click();
