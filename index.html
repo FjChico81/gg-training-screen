@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.76</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.77</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -588,10 +588,11 @@ html:not([data-edition="hf"]) :is(button,select,input,summary):focus-visible{
 }
 #athleteHomeCard h2{font-size:17px;line-height:1.25;margin:0;overflow-wrap:anywhere}
 #athleteHomeCard button{margin:0;min-height:46px}
+.athlete-home-workout-buttons{display:grid;gap:8px}
 #athleteHomeStatus{margin:3px 0 0;color:var(--muted);font-size:13px}
 #coachHomeResume{grid-column:1/-1;background:#fff3cd;border:1px solid var(--yellow);color:var(--ink)}
 @media(max-width:520px){
- #athleteHomeCard button{width:100%}
+ .athlete-home-workout-buttons{width:100%}
 }
 #homeSyncState{margin:6px 0 0;font-size:12px}
 #workoutSaveFeedback{margin:8px 0 12px;padding:8px 10px}
@@ -2407,6 +2408,10 @@ function setupVectorHome(){
  const athleteStatus=node('p','','hidden');
  athleteStatus.id='athleteHomeStatus';
  athleteInfo.append(athleteTitle,athleteStatus);
+ const createWorkout=node('button','CREAR ENTRENAMIENTO');
+ createWorkout.id='athleteHomeCreate';
+ createWorkout.type='button';
+ createWorkout.onclick=()=>edit(null);
  const chooseWorkout=node('button','Elegir entrenamiento');
  chooseWorkout.id='athleteHomeChoose';
  chooseWorkout.type='button';
@@ -2424,7 +2429,9 @@ function setupVectorHome(){
    if(plans.length===1)startPlannedWorkout(plans[0],plans[0].workout);
    else openPlannedCalendar(date);
  };
- athleteCard.append(athleteInfo,chooseWorkout,continueWorkout,trainToday);
+ const workoutButtons=node('div','','athlete-home-workout-buttons');
+ workoutButtons.append(createWorkout,chooseWorkout,continueWorkout,trainToday);
+ athleteCard.append(athleteInfo,workoutButtons);
 
  const actions=node('div','','athlete-home-actions');
  const directCoach=node('button','Dirigir clase','alt');
@@ -5973,7 +5980,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.76';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.25', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.77';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
