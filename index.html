@@ -2450,10 +2450,9 @@ function mountVectorPage(id,label,symbol,description){
  $('appPages').append(page);
  return panel;
 }
-const mobileNavigationQuery=matchMedia('(max-width:767px), (orientation:landscape) and (max-height:540px)');
 function updateHomeScroll(){
  const pages=$('appPages');
- const fixed=view==='library'&&mobileNavigationQuery.matches&&pages.clientHeight>0
+ const fixed=view==='library'&&pages.clientHeight>0
   &&$('library').getBoundingClientRect().height<=pages.clientHeight;
  document.body.classList.toggle('home-content-fits',fixed);
  if(fixed)pages.scrollTop=0;
@@ -2559,7 +2558,7 @@ function setupVectorHome(){
  const savedCount=node('small','');
  savedCount.id='vectorSavedCount';
  const saved=mountVectorPage('vectorMyWorkouts','Mis entrenamientos','▤',savedCount);
- $('new').classList.add('hidden');
+ $('new').parentElement.classList.add('hidden');
  const assignedRoutines=node('div','','hidden');
  assignedRoutines.id='buhardillaRoutineSection';
  const libraryFilters=$('libraryFilters');
