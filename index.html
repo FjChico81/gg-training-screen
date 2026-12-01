@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.85</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.86</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -1573,6 +1573,41 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
   min-height:44px;touch-action:manipulation;
  }
 }
+#tvFreeActivityStatus{display:none}
+@media (orientation:landscape){
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity]{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr) auto;
+  overflow:hidden;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] :is(.tv-current,.tv-upcoming,#tvPaused){
+  display:none;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] #guidedElapsed{
+  flex-direction:column;gap:clamp(4px,1.3vh,14px);
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] .tv-timing:not(.is-timed) #clock{
+  font-size:clamp(32px,min(22vh,8.5vw),164px);line-height:1;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] #tvFreeActivityStatus{
+  display:block;order:1;color:var(--ink);background:#ffeadc;
+  padding:4px 10px;border-radius:20px;font-size:clamp(12px,2.4vh,20px);font-weight:750;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] .heart-rate-value{
+  font-size:clamp(32px,min(18vh,8vw),140px);line-height:1;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] .guided-controls{
+  grid-area:2/1/3/-1;display:grid;
+  grid-template-columns:1.25fr .8fr .9fr .9fr 1.15fr 1.15fr;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] .guided-controls :is(button,#quickAdvance,#quickPause){
+  min-width:0;min-height:44px;width:100%;padding:4px;
+  font-size:clamp(10px,1.85vw,18px);line-height:1.15;white-space:normal;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity] #sessionExtras{
+  grid-area:1/1/2/-1;
+ }
+}
 #appPages{display:contents}
 #headerHome{display:none}
 #headerHome svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2039,6 +2074,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 <div id="tvPaused" class="tv-only tv-caption hidden">EN PAUSA</div>
 <div id="amrapStatus" class="amrap-status hidden"></div><div id="ftStatus" class="amrap-status hidden"></div>
 <div id="stepTimer" class="gold hidden"><span class="step-timer-label">Cuenta atrás: </span><span id="stepTimeValue"></span></div>
+<div id="tvFreeActivityStatus" role="status"></div>
 </div>
 </div>
 <div id="guidedHeartPanel" class="panel">
@@ -4363,6 +4399,7 @@ function plannedTransition(current,next){
 }
 function renderGuided(){const a=steps();if(!a.length){show('library');return}announceCurrentExercise(a[step]);const info=getAmrapAt(step),ft=getForTimeAt(step);renderRoundClock(a,info);updateAmrapDisplay();$('ftStatus').classList.toggle('hidden',!ft);if(ft)$('ftStatus').textContent='FOR TIME · '+formatSeconds(Math.floor(ftElapsed))+(ft.limit?' / '+formatSeconds(ft.limit):'');$('position').textContent=info?'AMRAP · RONDA '+(amrapRounds+1)+' · EJERCICIO '+(step-info.start+1)+' DE '+info.count:'EJERCICIO '+(step+1)+' DE '+a.length+' · '+a[step].block.toUpperCase();$('current').textContent=a[step].strength?a[step].label.split(/\s+[·•]\s+/)[0]:a[step].label;const drawing=$('vectorCurrentIllustration');drawing.parentElement.classList.toggle('has-vector-illustration',renderVectorIllustration(drawing,active,step,a[step].label));$('targetSummary').textContent=a[step].vector?vectorDose(a[step].vector):a[step].strength?(a[step].strength.sets+' series × '+a[step].strength.reps+' rep · '+(a[step].strength.weight===null?'Peso libre':strengthWeightText(a[step].strength.weight,a[step].strength.weightBasis))+' · RIR '+(a[step].strength.rir??'—')):'';const guidance=a[step].instructions||'';
 $('showBoard').classList.toggle('hidden',sessionWorkout===FREE_ACTIVITY_ID);
+$('guided').toggleAttribute('data-free-activity',sessionWorkout===FREE_ACTIVITY_ID);
 if(sessionWorkout===FREE_ACTIVITY_ID)$('position').textContent='ACTIVIDAD LIBRE';
 $('guidedInstructions').textContent=guidance?'INDICACIONES: '+guidance:'';
 $('guidedInstructions').classList.toggle('hidden',!guidance);
@@ -5013,6 +5050,9 @@ function renderTvExercises(exercises=steps(),amrap=getAmrapAt(step),ft=getForTim
  if(isHF)renderHFTvProgress(exercises,current,amrap,ft);
  $('tvPaused').classList.toggle('hidden',!paused);
  $('tvTiming').classList.toggle('is-timed',!!current.duration);
+ if(sessionWorkout===FREE_ACTIVITY_ID){
+  $('tvFreeActivityStatus').textContent=prestartRemaining>0?'Preparación':paused?'En pausa':'En marcha';
+ }
  const timedRest=isProgrammedRest(current);
  const seriesRest=resting&&!timedRest&&transitionTo===null;
  const last=amrap?.end??exercises.length-1;
@@ -6315,7 +6355,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.85';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.86';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
