@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.84</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.85</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -5753,10 +5753,8 @@ function nextStep(skipStrength=false,automatic=false){if(prestartRemaining>0)ret
  step=0;elapsed=0;stepElapsed=0;amrapElapsed=0;amrapRounds=0;amrapResults=[];
  ftElapsed=0;ftResults=[];actualResults={};hybridSplits={};amrapLastBlock=null;amrapCurrent=null;
  editingSet=-1;seriesLog={};draftSets={};restRemaining=0;restRunning=false;transitionTo=null;
- const free=active===FREE_ACTIVITY_ID;
- paused=!free;session=true;sessionWorkout=active;
- prestartRemaining=free?0:10;prestartRunning=!free;
- if(free)trainingStartedAt=new Date().toISOString();
+ paused=true;session=true;sessionWorkout=active;
+ prestartRemaining=10;prestartRunning=true;
  clockAnchor=Date.now();saveSession();show('guided');void syncWakeLock();
 }
 $('start').onclick=()=>{
@@ -6317,7 +6315,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.84';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.85';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
