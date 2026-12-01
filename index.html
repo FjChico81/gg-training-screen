@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.86</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.87</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -1574,6 +1574,33 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  }
 }
 #tvFreeActivityStatus{display:none}
+#tvSessionProgress{display:none}
+@media (orientation:landscape){
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided) #tvTiming:has(#tvSessionProgress:not(.hidden)){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;
+  align-content:center;align-items:center;gap:4px;
+ }
+ #tvTiming:has(#tvSessionProgress:not(.hidden)) > :is(#tvPaused,#amrapStatus,#ftStatus,#stepTimer){
+  grid-column:1/-1;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided) #tvTiming:has(#tvSessionProgress:not(.hidden)) #guidedElapsed{
+  grid-column:1;grid-row:auto;flex-direction:column;flex-wrap:nowrap;gap:3px;
+ }
+ #tvTiming:has(#tvSessionProgress:not(.hidden)) #guidedElapsed #roundElapsed{
+  border:0;padding:0;justify-content:center;flex-wrap:wrap;
+ }
+ html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided) #tvTiming #tvSessionProgress{
+  display:grid;grid-column:2;gap:4px;justify-items:center;align-content:center;
+  min-width:0;padding-inline:5px;border-inline-start:1px solid var(--line);
+ }
+ #tvSessionProgressValue{font-size:clamp(11px,3.8vmin,26px);font-weight:800;line-height:1.15}
+ #tvSessionProgressBar{
+  width:min(100%,240px);height:clamp(5px,1.4vh,10px);border-radius:8px;
+  background:
+   linear-gradient(90deg,transparent 82%,var(--panel) 82%) 0 0/calc(100% / var(--progress-count)) 100%,
+   linear-gradient(90deg,#d8451c var(--progress-fill),#d4d4d4 var(--progress-fill));
+ }
+}
 @media (orientation:landscape){
  html:not([data-edition="hf"]) body.tv-mode.guided-active #guided:is(#guided)[data-free-activity]{
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -2074,6 +2101,11 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 <div id="tvPaused" class="tv-only tv-caption hidden">EN PAUSA</div>
 <div id="amrapStatus" class="amrap-status hidden"></div><div id="ftStatus" class="amrap-status hidden"></div>
 <div id="stepTimer" class="gold hidden"><span class="step-timer-label">Cuenta atrás: </span><span id="stepTimeValue"></span></div>
+<div id="tvSessionProgress" class="hidden">
+ <div class="guided-metric-label muted">AVANCE DE LA SESIÓN</div>
+ <div id="tvSessionProgressValue"></div>
+ <div id="tvSessionProgressBar" aria-hidden="true"></div>
+</div>
 <div id="tvFreeActivityStatus" role="status"></div>
 </div>
 </div>
@@ -5044,12 +5076,68 @@ function renderHFTvProgress(exercises,current,amrap,ft){
  bar.max=total;
  bar.value=completed;
 }
+function tvSessionProgress(exercises,amrap){
+ if(amrap)return {completed:amrapRounds,total:0,unit:'round'};
+ const current=exercises[step];
+ const currentDone=Boolean(current.strength&&(seriesLog[step]?.length??0)>=current.strength.sets);
+ const through=transitionTo??step+Number(currentDone);
+ const blockRound=current.block.match(/^(.*?) · Ronda (\d+)\/(\d+)$/i);
+ const intervalRound=current.label.match(/ · Ronda (\d+)\/(\d+)$/i);
+ const namedRound=current.block.match(/^(?:Ronda|Vuelta) (\d+) · (.+)$/i);
+ if(blockRound||intervalRound||namedRound){
+  const end=exercises.findLastIndex(exercise=>exercise.blockIndex===current.blockIndex&&!isProgrammedRest(exercise)
+   &&(blockRound||namedRound||exercise.label.match(/ · Ronda (\d+)\/\d+$/i)?.[1]===intervalRound[1]));
+  const round=Number(blockRound?.[2]??intervalRound?.[1]??namedRound[1]);
+  // Older circuit names include their round number but omit a planned total.
+  return {completed:round-Number(end>=through),total:Number(blockRound?.[3]??intervalRound?.[2]??0),unit:'round'};
+ }
+ let total=0,completed=0,amrapResultIndex=0,ftResultIndex=0;
+ // A timed block can end before all of its exercises have been completed.
+ for(let index=0;index<exercises.length;){
+  const amrapBlock=getAmrapAt(index),ftBlock=getForTimeAt(index);
+  const end=amrapBlock?.end??ftBlock?.end??index;
+  let completedThrough=through;
+  if(end<step&&amrapBlock){
+   const result=amrapResults[amrapResultIndex++];
+   if(result&&!result.rounds)completedThrough=index+result.partial;
+  }else if(end<step&&ftBlock){
+   const result=ftResults[ftResultIndex++];
+   if(result&&!result.complete)completedThrough=index+result.steps;
+  }
+  for(;index<=end;index++){
+   if(isProgrammedRest(exercises[index]))continue;
+   total++;
+   if(index<completedThrough)completed++;
+  }
+ }
+ return {completed,total,unit:'exercise'};
+}
+function renderTvSessionProgress(exercises,amrap){
+ const panel=$('tvSessionProgress');
+ const visible=!isHF&&sessionWorkout!==FREE_ACTIVITY_ID&&!$('guided').classList.contains('tv-rest');
+ panel.classList.toggle('hidden',!visible);
+ if(!visible)return;
+ const {completed,total,unit}=tvSessionProgress(exercises,amrap);
+ const rounds=unit==='round';
+ const label=rounds?(total===1?' vuelta completada':' vueltas completadas')
+  :(total===1?' ejercicio completado':' ejercicios completados');
+ $('tvSessionProgressValue').textContent=total
+  ?completed+' de '+total+label
+  :completed+(completed===1?' vuelta completada':' vueltas completadas');
+ const bar=$('tvSessionProgressBar');
+ bar.classList.toggle('hidden',!total);
+ if(total){
+  bar.style.setProperty('--progress-count',String(total));
+  bar.style.setProperty('--progress-fill',100*completed/total+'%');
+ }
+}
 function renderTvExercises(exercises=steps(),amrap=getAmrapAt(step),ft=getForTimeAt(step)){
  if(!document.body.classList.contains('tv-mode')||!exercises[step])return;
  const current=exercises[step],resting=$('guided').classList.contains('tv-rest');
  if(isHF)renderHFTvProgress(exercises,current,amrap,ft);
  $('tvPaused').classList.toggle('hidden',!paused);
  $('tvTiming').classList.toggle('is-timed',!!current.duration);
+ renderTvSessionProgress(exercises,amrap);
  if(sessionWorkout===FREE_ACTIVITY_ID){
   $('tvFreeActivityStatus').textContent=prestartRemaining>0?'Preparación':paused?'En pausa':'En marcha';
  }
@@ -5137,7 +5225,9 @@ function renderSeries(){$('betweenExerciseRestLabel').classList.toggle('hidden',
  },vectorDays.has(workoutId));
  wrap.append(button);
  $('seriesList').append(wrap);
-});$('undoSet').disabled=!entries.length;$('logSet').disabled=entries.length>=a.sets||restRunning||transitionTo!==null;$('logSet').textContent=entries.length>=a.sets?'✓ Ejercicio completado':restRunning?'Descansando…':'✓ Completar serie';$('saveSet').textContent='Guardar datos';$('cancelEdit').classList.add('hidden');$('advance').disabled=entries.length<a.sets||transitionTo!==null;$('quickAdvance').disabled=$('advance').disabled;fillDraft();renderRestUI()}
+});$('undoSet').disabled=!entries.length;$('logSet').disabled=entries.length>=a.sets||restRunning||transitionTo!==null;$('logSet').textContent=entries.length>=a.sets?'✓ Ejercicio completado':restRunning?'Descansando…':'✓ Completar serie';$('saveSet').textContent='Guardar datos';$('cancelEdit').classList.add('hidden');$('advance').disabled=entries.length<a.sets||transitionTo!==null;$('quickAdvance').disabled=$('advance').disabled;fillDraft();renderRestUI();
+ if(document.body.classList.contains('tv-mode'))renderTvSessionProgress(steps(),getAmrapAt(step));
+}
 $('cancelEdit').onclick=()=>{editingSet=-1;renderSeries();$('status').textContent='Edición cancelada'};
 $('saveSet').onclick=()=>{if(prestartRemaining>0)return;try{const values=getDraft();if(editingSet>=0){const entries=seriesLog[step]||[];if(!entries[editingSet])throw Error('La serie ya no existe');entries[editingSet]={...entries[editingSet],...values,correctedAt:new Date().toISOString()};editingSet=-1;saveSession();renderSeries();$('status').textContent='Serie corregida. El descanso no se reinicia.'}else{draftSets[step]=values;saveSession();$('status').textContent='Datos guardados sin iniciar descanso'}}catch(e){alert(e.message)}};
 $('logSet').onclick=()=>{if(prestartRemaining>0)return;try{const a=currentStrength();if(!session||!a)throw Error('Selecciona un ejercicio de fuerza');if(restRunning||transitionTo!==null)return;const entries=seriesLog[step]??=[];if(entries.length>=a.sets)return;const entry={...getDraft(),at:new Date().toISOString()};entries.push(entry);delete draftSets[step];const last=entries.length>=a.sets;if(last&&vectorDays.has(active))entry.rest=0;const exercises=steps();const next=exercises[step+1];const transitionSeconds=last?plannedTransition(exercises[step],next):null;const transition=transitionSeconds!==null;if(transition){transitionTo=step+1;restRemaining=transitionSeconds;restRunning=restRemaining>0}else{transitionTo=null;restRemaining=last?0:entry.rest;restRunning=restRemaining>0}void initAudio();saveSession();if(transition&&restRemaining===0){finishExerciseTransition();return}renderSeries();$('status').textContent=transition?'Descanso entre ejercicios iniciado.':last?'Ejercicio completo. Pulsa Siguiente.':'Serie completada'+(restRunning?'. Descanso iniciado.':'.')}catch(e){alert(e.message)}};
@@ -6355,7 +6445,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.86';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.87';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
