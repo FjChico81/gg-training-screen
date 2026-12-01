@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.83</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.84</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -640,6 +640,42 @@ body:not(.coach-guided) #guided[data-athlete-action="rest"] #quickAdvance{
 .vector-home-caption{display:flex;flex-direction:column;gap:3px}
 .vector-home-caption strong{font-size:17px;line-height:1.22}
 .vector-home-caption small{font-size:13px;font-weight:500;line-height:1.25;color:#525252}
+.vector-home{
+ --home-surface:#fffdfb;
+ --home-tint:#f8f2ed;
+ --home-line:#e6d9d0;
+ --home-ink:#261e1b;
+ --home-muted:#63534b;
+ --home-orange:#ee653c;
+ --home-shadow:0 2px 6px #4e29150c;
+}
+.vector-home .vector-profile-row{
+ background:var(--home-tint);border:1px solid var(--home-line);
+ color:var(--home-ink);
+}
+.vector-home #homeSyncState{color:var(--home-muted)}
+.vector-home #homeSyncState[data-state="review"]{color:#a3281e}
+.vector-home #athleteHomeCard{
+ background:linear-gradient(145deg,#fff1e9,var(--home-surface) 70%);
+ color:var(--home-ink);border-color:#edcbb9;box-shadow:var(--home-shadow);
+}
+.vector-home #athleteHomeCreate{background:var(--home-orange);color:#24120e}
+.vector-home #athleteHomeChoose{background:#fffaf6;color:#78351f;border:1px solid #d5a28a}
+.vector-home :is(#athleteHomeFreeActivity,#exerciseLibraryOpen){
+ background:#28201d;color:#fffaf6;
+}
+.vector-home .athlete-home-actions :is(#coachHomeLaunch,#historyButton),
+.vector-home .vector-home-section{
+ background:var(--home-surface);color:var(--home-ink);
+ border-color:var(--home-line);box-shadow:var(--home-shadow);
+}
+.vector-home .vector-home-caption small{color:var(--home-muted)}
+.vector-home .vector-home-section::after{border-color:#866352}
+.vector-home #vectorMyClassesLink .vector-home-icon{background:#f1e8e1;color:#624435}
+.vector-home #exerciseLibraryOpen{min-height:44px}
+html:not([data-edition="hf"]) body[data-app-view="library"]>header{
+ background-color:#faf7f4;
+}
 .vector-home-page .library-empty-card{margin:12px 0;border:0;background:#f5f5f5}
 #settingsToggle .home-settings-icon{display:none}
 html:not([data-edition="hf"]) #settingsToggle .settings-symbol{display:none}
@@ -1552,9 +1588,28 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
   display:block;grid-row:2;min-width:0;min-height:0;
   overflow:auto;overscroll-behavior:none;
  }
- html[data-access="unlocked"]:not([data-edition="hf"]) body[data-app-view="library"] #appPages.home-content-fits{
-  overflow:hidden;touch-action:pan-x pinch-zoom;
+ html[data-access="unlocked"]:not([data-edition="hf"]) body[data-app-view="library"].home-content-fits #appPages{
+  overflow:clip;touch-action:pan-x pinch-zoom;
  }
+ html:not([data-edition="hf"]) body[data-app-view="library"]{
+  background:#faf7f4;
+ }
+ html:not([data-edition="hf"]) body[data-app-view="library"]>header{margin-bottom:10px!important}
+ .vector-home #athleteHomeCard{margin-top:8px;padding:9px 11px;gap:6px 12px}
+ .vector-home .athlete-home-workout-buttons{gap:5px}
+ .vector-home #athleteHomeCard button,.vector-home .athlete-home-actions button{
+  min-height:44px;padding-block:6px;
+ }
+ .vector-home .athlete-home-actions{gap:6px;margin:7px 0 9px}
+ .vector-home .vector-profile-row{padding-block:0}
+ .vector-home .vector-home-section{
+  grid-template-columns:34px minmax(0,1fr) 12px;min-height:54px;
+  margin-bottom:6px;padding:7px 11px;gap:10px;border-radius:12px;
+ }
+ .vector-home .vector-home-icon{width:34px;height:34px;border-radius:9px;font-size:19px}
+ .vector-home .vector-home-caption{gap:2px}
+ .vector-home .vector-home-caption strong{font-size:16px}
+ .vector-home #exerciseLibraryOpen{width:100%;margin:1px 0 3px;padding-block:6px}
  html[data-access="unlocked"]:not([data-edition="hf"]) body.exercise-search-keyboard{
   top:var(--exercise-viewport-top,0px);bottom:auto;
   height:var(--exercise-viewport-height,100%);
@@ -1573,6 +1628,13 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  html:not([data-edition="hf"]) body.tv-mode.guided-active #headerHome{
   width:36px;height:36px;min-height:36px
  }
+}
+@media (max-width:767px) and (max-height:700px) and (orientation:portrait){
+ html:not([data-edition="hf"]) body[data-app-view="library"]>header{
+  gap:4px 12px;margin-bottom:6px!important;
+ }
+ .vector-home .athlete-home-actions{margin-block:5px 6px}
+ .vector-home .vector-home-section{min-height:50px;padding-block:6px}
 }
 @media (orientation:landscape) and (max-height:540px){
  html[data-access="unlocked"]:not([data-edition="hf"]) body.exercise-search-keyboard{
@@ -2388,10 +2450,13 @@ function mountVectorPage(id,label,symbol,description){
  $('appPages').append(page);
  return panel;
 }
+const mobileNavigationQuery=matchMedia('(max-width:767px), (orientation:landscape) and (max-height:540px)');
 function updateHomeScroll(){
- if(view!=='library')return;
  const pages=$('appPages');
- pages.classList.toggle('home-content-fits',pages.clientHeight>0&&pages.scrollHeight<=pages.clientHeight+1);
+ const fixed=view==='library'&&mobileNavigationQuery.matches&&pages.clientHeight>0
+  &&$('library').getBoundingClientRect().height<=pages.clientHeight;
+ document.body.classList.toggle('home-content-fits',fixed);
+ if(fixed)pages.scrollTop=0;
 }
 function setupVectorHome(){
  if(isHF)return;
@@ -2402,6 +2467,16 @@ function setupVectorHome(){
   observer.observe(home);
   observer.observe($('appPages'));
  }else window.addEventListener('resize',updateHomeScroll);
+ // iOS can move the viewport even when the page itself has nothing to scroll.
+ const keepHomeStill=event=>{
+  if(document.body.classList.contains('home-content-fits')&&event.touches.length===1&&event.cancelable
+     &&!event.target.closest('#settingsPanel, #hrShortcutMenu, dialog')){
+   event.preventDefault();
+  }
+ };
+ for(const surface of [document.querySelector('body > header'),$('appPages')]){
+  surface.addEventListener('touchmove',keepHomeStill,{passive:false});
+ }
  $('settingsToggle').querySelector('.settings-symbol').textContent='⚙︎';
  home.querySelector('.library-title').remove();
 
@@ -2484,7 +2559,7 @@ function setupVectorHome(){
  const savedCount=node('small','');
  savedCount.id='vectorSavedCount';
  const saved=mountVectorPage('vectorMyWorkouts','Mis entrenamientos','▤',savedCount);
- $('new').classList.add('vector-home-create');
+ $('new').classList.add('hidden');
  const assignedRoutines=node('div','','hidden');
  assignedRoutines.id='buhardillaRoutineSection';
  const libraryFilters=$('libraryFilters');
@@ -2496,7 +2571,7 @@ function setupVectorHome(){
  favorites.setAttribute('aria-controls','saved');
  favorites.onclick=()=>{hfFavoritesOnly=!hfFavoritesOnly;renderLibrary()};
  libraryFilters.append(favorites);
- saved.append($('new'),$('hfImportWorkout'),assignedRoutines,libraryFilters,$('saved'));
+ saved.append($('hfImportWorkout'),assignedRoutines,libraryFilters,$('saved'));
  void import('./src/hf-class-organization.mjs?v=2.9.64').then(tools=>{
    hfClubTools=tools;
    if(isLibraryView())renderLibrary();
@@ -2797,8 +2872,8 @@ function show(v){const changedView=v!==view;
 if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){stopExerciseVoice();clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations',...(!isHF?VECTOR_HOME_PAGES:[])].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(isLibraryView()){
   if(usesWorkoutCloud&&!session&&appStorage.getItem(KEY)!==ggLibraryRaw)load();
   renderLibrary();
-  if(!isHF)updateHomeScroll();
 }
+if(!isHF)updateHomeScroll();
 if(usesWorkoutCloud&&v!=='editor'&&v!=='guided')ggCloud?.schedule();if(v==='board')renderBoard();if(v==='guided')renderGuided();syncPrestartOverlay();if(v==='history')renderHistory();refreshHeart();if(changedView){$('appPages').scrollTop=0;queueExerciseSearchViewport()}}
 function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 $('historyButton').onclick=()=>{if(isHF)show('history');else openPlannedCalendar()};$('historyBack').onclick=goToHome;function groupHistoricalItems(items,workout){const enriched=items.map((item,i)=>({...item}));const noBlocks=enriched.every(item=>!item.block||item.block==='Ejercicios');if(!noBlocks)return enriched;
@@ -6243,7 +6318,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.83';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.84';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
