@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.82</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.83</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -734,7 +734,7 @@ html:not([data-edition="hf"]) .tv-mode #guided .tv-gif-unavailable{
  border:1px solid var(--outline,#536874);background:#141414;color:#fff;
  text-align:center;font-size:16px;min-height:47px
 }
-html:not([data-edition="hf"]) .tv-mode #guided #moreSession{
+html:not([data-edition="hf"]) #guided #moreSession{
  background:#171717!important;color:#fff!important;border:1px solid #666
 }
 @media(orientation:landscape){
@@ -1551,6 +1551,9 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  html[data-access="unlocked"]:not([data-edition="hf"]) #appPages{
   display:block;grid-row:2;min-width:0;min-height:0;
   overflow:auto;overscroll-behavior:none;
+ }
+ html[data-access="unlocked"]:not([data-edition="hf"]) body[data-app-view="library"] #appPages.home-content-fits{
+  overflow:hidden;touch-action:pan-x pinch-zoom;
  }
  html[data-access="unlocked"]:not([data-edition="hf"]) body.exercise-search-keyboard{
   top:var(--exercise-viewport-top,0px);bottom:auto;
@@ -2385,10 +2388,20 @@ function mountVectorPage(id,label,symbol,description){
  $('appPages').append(page);
  return panel;
 }
+function updateHomeScroll(){
+ if(view!=='library')return;
+ const pages=$('appPages');
+ pages.classList.toggle('home-content-fits',pages.clientHeight>0&&pages.scrollHeight<=pages.clientHeight+1);
+}
 function setupVectorHome(){
  if(isHF)return;
  const home=$('library');
  home.classList.add('vector-home');
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(updateHomeScroll);
+  observer.observe(home);
+  observer.observe($('appPages'));
+ }else window.addEventListener('resize',updateHomeScroll);
  $('settingsToggle').querySelector('.settings-symbol').textContent='⚙︎';
  home.querySelector('.library-title').remove();
 
@@ -2784,6 +2797,7 @@ function show(v){const changedView=v!==view;
 if(v!=='board'){boardTrainingPlanId=null;boardStrengthDraft=null;}if(v!=='history'&&$('historyDayDialog').open)$('historyDayDialog').close();if(v!=='library')$('hrShortcut').open=false;if(view==='guided'&&v!=='guided'){stopExerciseVoice();clearTvExerciseGif();if(prestartRemaining>0)prestartRunning=false}if(typeof closeSettings==='function')closeSettings();view=v;document.body.dataset.appView=v;updateHFTheme();document.body.classList.toggle('guided-active',v==='guided');if(v==='guided'){$('sessionExtras').classList.add('hidden');$('moreSession').textContent='⚙ Más opciones';$('moreSession').setAttribute('aria-expanded','false')}if(typeof syncWakeLock==='function')void syncWakeLock();['library','editor','board','guided','history','sessionSummary','completedSummary','coachStations',...(!isHF?VECTOR_HOME_PAGES:[])].forEach(id=>$(id).classList.toggle('hidden',id!==v));if(isLibraryView()){
   if(usesWorkoutCloud&&!session&&appStorage.getItem(KEY)!==ggLibraryRaw)load();
   renderLibrary();
+  if(!isHF)updateHomeScroll();
 }
 if(usesWorkoutCloud&&v!=='editor'&&v!=='guided')ggCloud?.schedule();if(v==='board')renderBoard();if(v==='guided')renderGuided();syncPrestartOverlay();if(v==='history')renderHistory();refreshHeart();if(changedView){$('appPages').scrollTop=0;queueExerciseSearchViewport()}}
 function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
@@ -6229,7 +6243,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.82';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.83';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
