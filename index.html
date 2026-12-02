@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.87</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.88</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -1220,15 +1220,17 @@ html:not([data-edition="hf"]) #guided .hr-zone-segment:not([data-hr-zone="1"]){b
 #summaryEffortChoices label{display:block;position:relative;margin:0;cursor:pointer}
 #summaryEffortChoices input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #summaryEffortChoices span{display:grid;place-items:center;min-height:44px;border:2px solid transparent;border-radius:8px;color:#1a140d;font-weight:850}
-#summaryEffortChoices label:nth-child(-n+2) span{background:#c7edcf}
-#summaryEffortChoices label:nth-child(n+3) span{background:#9fddae}
-#summaryEffortChoices label:nth-child(n+5) span{background:#ffe58e}
-#summaryEffortChoices label:nth-child(n+7) span{background:#ffb268}
-#summaryEffortChoices label:nth-child(n+9) span{background:#ff8b8b}
-#summaryEffortChoices label:nth-child(10) span{background:#ff6477}
+#summaryEffortChoices label:nth-child(1) span{background:#d7e3ff}
+#summaryEffortChoices label:nth-child(n+2) span{background:#bae6fd}
+#summaryEffortChoices label:nth-child(n+4) span{background:#bbefcd}
+#summaryEffortChoices label:nth-child(n+7) span{background:#aaf1e6}
+#summaryEffortChoices label:nth-child(9) span{background:#ffe48b}
+#summaryEffortChoices label:nth-child(10) span{background:#ff9b9b}
 #summaryEffortChoices input:checked+span{border-color:#231a14;box-shadow:inset 0 0 0 2px #fff}
 #summaryEffortChoices input:focus-visible+span{outline:2px solid #26140a;outline-offset:1px}
 #summaryEffortValue{display:block;margin-top:7px;font-weight:750}
+#summaryEffortOmit{margin-top:8px;min-height:44px;font-size:14px}
+#summaryEffortOmit[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
 @media (min-width:560px){#summaryEffortChoices{grid-template-columns:repeat(10,minmax(0,1fr))}}
 
 /* Historial y estadísticas del perfil activo. */
@@ -2143,7 +2145,8 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
 </div>
 <div id="restCard" class="panel hidden" role="status" aria-live="polite"><div id="restLabel" class="gold small">DESCANSO AUTOMÁTICO</div><strong id="restCountdown" aria-live="off">00:00</strong><div id="restNext" class="muted small hidden"></div><button id="skipRest" type="button" class="alt">Omitir</button></div><div class="guided-controls"><div class="guided-primary"><button id="tvCompleteSet" type="button" class="tv-only">✓ Completar serie</button><button id="quickAdvance" type="button">✓ Ejercicio completado</button><button id="quickPause" type="button" class="alt">Pausar</button><button id="coachGuidedNext" type="button" class="hidden">Siguiente</button></div><div class="guided-view-controls"><button id="restartTraining" type="button" class="alt">↻ Reiniciar</button><button id="cancelTraining" type="button" class="alt">✕ Cancelar</button><button type="button" class="alt tv-toggle" data-tv-toggle aria-pressed="false">Modo TV</button><button id="moreSession" type="button" class="alt session-more" aria-expanded="false">▾ Registros y controles</button><button id="coachGuidedFinish" type="button" class="alt hidden">Finalizar</button><button id="coachDockToggle" type="button" class="alt hidden" aria-expanded="true">Ocultar mandos</button></div></div><div id="sessionExtras" class="hidden"><button id="tvReturnToTraining" type="button" class="alt tv-return-training">← Volver al entrenamiento</button><div id="actualPanel" class="panel hidden"><h3>RESULTADO REAL DEL EJERCICIO</h3><p id="actualPlanned" class="muted small"></p><label>Cantidad realizada<input id="actualValue" type="number" min="0" step="any" placeholder="Opcional"></label><label>Unidad<select id="actualUnit"><option value="m">Metros</option><option value="km">Kilómetros</option><option value="kcal">Calorías</option><option value="reps">Repeticiones</option><option value="s">Segundos</option></select></label><div class="buttons"><button id="actualSave" class="alt" type="button">Guardar resultado</button><button id="actualCancel" class="alt" type="button">Volver sin guardar</button></div><p id="actualMessage" class="gold small"></p></div><div id="strengthPanel" class="panel"><div class="row"><h3>REGISTRO DE FUERZA</h3><span class="muted small">Datos reales de cada serie</span></div><div class="setgrid"><label>Repeticiones<input id="reps" type="number" min="0" max="500" step="1" value="10"></label><label>Peso (kg)<input id="weight" type="number" min="0" max="1000" step="0.25" value="0"></label><label>RIR<input id="rir" type="number" min="0" max="15" step="1" value="2"></label><label id="strengthBasisLabel">Tipo de carga<select id="weightBasis"><option value="">Sin especificar</option><option value="total">Peso total</option><option value="side">Por lado</option><option value="dumbbell">Por mancuerna</option></select></label><label>Descanso (s)<input id="rest" type="number" min="0" max="1800" step="5" value="90"></label></div><div id="previousSession" class="notice" style="margin:12px 0"></div><div id="seriesProgress" class="gold"></div><div class="buttons"><button id="saveSet" class="alt">Guardar datos</button><button id="cancelEdit" class="alt hidden">Cancelar edición</button><button id="logSet">✓ Completar serie</button><button id="undoSet" class="alt">Deshacer última</button></div><div id="seriesList" class="small"></div></div><div class="panel"><div class="actions"><button id="prev" class="alt">◀ Anterior</button><button id="pause" class="alt">Pausar</button><button id="advance">Siguiente ▶</button><button id="showBoard" class="alt">Ver pizarra</button><button id="finish" class="danger">Finalizar</button></div><p id="status" class="gold" aria-live="polite"></p></div></div></section>
 <section id="sessionSummary" class="hidden"><div class="panel"><div class="gold">RESUMEN DE SESIÓN</div><h2>Entrenamiento terminado</h2><div id="summaryWorkout" class="muted"></div><div id="summaryDuration" class="metric"></div><div id="summaryHeartRate"><dl><div><dt>FC media</dt><dd id="summaryHrAverage">Sin datos</dd></div><div><dt>FC máxima</dt><dd id="summaryHrPeak">Sin datos</dd></div></dl><p id="summaryHrCoverage" class="muted small hidden">Lectura parcial durante la sesión.</p></div>
-<fieldset id="summaryEffort"><legend>Esfuerzo percibido (RPE 1–10)</legend><div id="summaryEffortChoices"><label><input type="radio" name="summaryEffortChoice" value="1"><span>1</span></label><label><input type="radio" name="summaryEffortChoice" value="2"><span>2</span></label><label><input type="radio" name="summaryEffortChoice" value="3"><span>3</span></label><label><input type="radio" name="summaryEffortChoice" value="4"><span>4</span></label><label><input type="radio" name="summaryEffortChoice" value="5"><span>5</span></label><label><input type="radio" name="summaryEffortChoice" value="6"><span>6</span></label><label><input type="radio" name="summaryEffortChoice" value="7"><span>7</span></label><label><input type="radio" name="summaryEffortChoice" value="8"><span>8</span></label><label><input type="radio" name="summaryEffortChoice" value="9"><span>9</span></label><label><input type="radio" name="summaryEffortChoice" value="10"><span>10</span></label></div><output id="summaryEffortValue" aria-live="polite">Selecciona del 1 (muy suave) al 10 (máximo)</output></fieldset>
+<fieldset id="summaryEffort"><legend>Esfuerzo percibido (RPE 1–10)</legend><div id="summaryEffortChoices"><label><input type="radio" name="summaryEffortChoice" value="1"><span>1</span></label><label><input type="radio" name="summaryEffortChoice" value="2"><span>2</span></label><label><input type="radio" name="summaryEffortChoice" value="3"><span>3</span></label><label><input type="radio" name="summaryEffortChoice" value="4"><span>4</span></label><label><input type="radio" name="summaryEffortChoice" value="5"><span>5</span></label><label><input type="radio" name="summaryEffortChoice" value="6"><span>6</span></label><label><input type="radio" name="summaryEffortChoice" value="7"><span>7</span></label><label><input type="radio" name="summaryEffortChoice" value="8"><span>8</span></label><label><input type="radio" name="summaryEffortChoice" value="9"><span>9</span></label><label><input type="radio" name="summaryEffortChoice" value="10"><span>10</span></label></div><output id="summaryEffortValue" aria-live="polite">Selecciona del 1 (muy leve) al 10 (máximo)</output>
+<button id="summaryEffortOmit" class="alt" type="button" aria-pressed="false">Omitir evaluación de esfuerzo</button></fieldset>
 <div id="summaryRpeLegacy"><label for="summaryRpe">Esfuerzo percibido (RPE 1–10)</label><input id="summaryRpe" type="number" min="1" max="10" step="1" placeholder="Ej.: 8"></div><label for="summaryPain">¿Has tenido molestias?</label><select id="summaryPain"><option value="">Seleccionar</option><option value="No">No</option><option value="Sí">Sí</option></select><label for="summaryNotes">Observaciones</label><textarea id="summaryNotes" rows="3" placeholder="Respiración, técnica, sensaciones..."></textarea><div class="buttons"><button id="summarySave">Guardar resumen</button><button id="summarySkip" class="alt">Omitir</button></div><p id="summaryMessage" class="gold"></p></div></section>
 <section id="completedSummary" class="hidden"><div class="panel">
  <div class="gold">ACTIVIDAD COMPLETADA</div>
@@ -5233,23 +5236,32 @@ $('saveSet').onclick=()=>{if(prestartRemaining>0)return;try{const values=getDraf
 $('logSet').onclick=()=>{if(prestartRemaining>0)return;try{const a=currentStrength();if(!session||!a)throw Error('Selecciona un ejercicio de fuerza');if(restRunning||transitionTo!==null)return;const entries=seriesLog[step]??=[];if(entries.length>=a.sets)return;const entry={...getDraft(),at:new Date().toISOString()};entries.push(entry);delete draftSets[step];const last=entries.length>=a.sets;if(last&&vectorDays.has(active))entry.rest=0;const exercises=steps();const next=exercises[step+1];const transitionSeconds=last?plannedTransition(exercises[step],next):null;const transition=transitionSeconds!==null;if(transition){transitionTo=step+1;restRemaining=transitionSeconds;restRunning=restRemaining>0}else{transitionTo=null;restRemaining=last?0:entry.rest;restRunning=restRemaining>0}void initAudio();saveSession();if(transition&&restRemaining===0){finishExerciseTransition();return}renderSeries();$('status').textContent=transition?'Descanso entre ejercicios iniciado.':last?'Ejercicio completo. Pulsa Siguiente.':'Serie completada'+(restRunning?'. Descanso iniciado.':'.')}catch(e){alert(e.message)}};
 $('undoSet').onclick=()=>{if(prestartRemaining>0)return;if((seriesLog[step]||[]).length){seriesLog[step].pop();restRemaining=0;restRunning=false;transitionTo=null;saveSession();renderSeries()}};
 let pendingSummaryId=null;function archiveSession(){if(coachGuided)return saveClassRun(findWorkout(sessionWorkout),'guided',elapsed);try{const k='gg-strength-history-v1',h=JSON.parse(appStorage.getItem(k)||'[]');if(!Array.isArray(h))throw Error('Historial inválido');const w=findWorkout(sessionWorkout)||findWorkout(active);const recordId='session-'+Date.now();const free=sessionWorkout===FREE_ACTIVITY_ID;const hasExercises=!free||Object.keys(actualResults).length>0;h.push({id:recordId,workoutId:free?null:sessionWorkout,...(free?{freeActivity:true,activityType:''}:{}),name:w?.name||'Entrenamiento',date:new Date().toISOString(),elapsed,lastReachedStep:hasExercises?step+1:0,seriesLog:JSON.parse(JSON.stringify(seriesLog)),exerciseNames:hasExercises?(w?.blocks.flatMap(b=>b.items.map(x=>decode(x).label))||[]):[],exerciseSnapshot:hasExercises?(w?.blocks.flatMap(b=>b.items.map(line=>({block:b.name,label:decode(line).label,raw:line})))||[]):[],vectorDose:w?.exercises?.map(vectorDose),amrapResults:JSON.parse(JSON.stringify(amrapResults)),ftResults:JSON.parse(JSON.stringify(ftResults)),actualResults:JSON.parse(JSON.stringify(actualResults)),...(isHF?{}:{hybridSplits,heartRate:sessionHeartSummary(),startedAt:trainingStartedAt,trainingPlanId:sessionTrainingPlanId&&!h.some(record=>record.trainingPlanId===sessionTrainingPlanId)?sessionTrainingPlanId:null})});appStorage.setItem(k,JSON.stringify(h));pendingSummaryId=recordId;return true}catch(e){alert('No se ha podido guardar el historial. No cierres la sesión: revisa el almacenamiento del navegador.');return false}}
+const effortLabels=['Muy leve','Leve','Moderado','Algo duro','Difícil','Difícil','Muy difícil','Muy difícil','Demasiado duro','Máximo'];
 function effortLabel(value){
- return value===10?'Máximo':['Muy suave','Suave','Moderado','Duro','Muy duro'][Math.floor((value-1)/2)];
+ return effortLabels[value-1]??'';
 }
-$('summaryEffortChoices').onchange=event=>{
- const effort=Number(event.target.value);
- $('summaryRpe').value=String(effort);
- $('summaryEffortValue').textContent=effort+'/10 · '+effortLabel(effort);
-};
+function setSummaryEffort(effort,omitted=false){
+ $('summaryRpe').value=effort??'';
+ for(const radio of $('summaryEffortChoices').querySelectorAll('input')){
+  radio.checked=Number(radio.value)===effort;
+ }
+ $('summaryEffortOmit').setAttribute('aria-pressed',String(omitted));
+ $('summaryEffortValue').textContent=effort?effort+' / 10 · '+effortLabel(effort)
+  :omitted?'Esfuerzo sin registrar':'Selecciona del 1 (muy leve) al 10 (máximo)';
+}
+for(const radio of $('summaryEffortChoices').querySelectorAll('input')){
+ const value=Number(radio.value);
+ radio.setAttribute('aria-label',value+' · '+effortLabel(value));
+}
+$('summaryEffortChoices').onchange=event=>setSummaryEffort(Number(event.target.value));
+$('summaryEffortOmit').onclick=()=>setSummaryEffort(null,true);
 function resetBuhardillaSummary(){
  if(isHF)return;
  const heart=sessionHeartSummary();
  $('summaryHrAverage').textContent=heartRateText(heart?.average);
  $('summaryHrPeak').textContent=heartRateText(heart?.peak);
  $('summaryHrCoverage').classList.toggle('hidden',!heart?.partial);
- const selected=$('summaryEffortChoices').querySelector(':checked');
- if(selected)selected.checked=false;
- $('summaryEffortValue').textContent='Selecciona del 1 (muy suave) al 10 (máximo)';
+ setSummaryEffort(null);
 }
 function openSessionSummary(){if(coachGuided){exitCoachGuided('Clase finalizada.');return}if(sessionWorkout===FREE_ACTIVITY_ID){showCompletedSummary();return}resetBuhardillaSummary();const w=findWorkout(sessionWorkout);$('summaryWorkout').textContent=w?.name||'Entrenamiento';$('summaryDuration').textContent=formatSeconds(Math.floor(elapsed));$('summaryRpe').value='';$('summaryPain').value='';$('summaryNotes').value='';$('summaryMessage').textContent='';show('sessionSummary')}
 const exerciseResultDialog=$('exerciseResultDialog');
@@ -5738,13 +5750,11 @@ function renderCompletedSummary(record){
    pendingSummaryId=record.id;
    $('summaryWorkout').textContent=record.name||'Entrenamiento';
    $('summaryDuration').textContent=formatSeconds(Math.floor(duration));
-   $('summaryRpe').value=record.rpe??'';
+   if(isHF)$('summaryRpe').value=record.rpe??'';
    $('summaryPain').value=record.pain??'';
    $('summaryNotes').value=record.notes??'';
    $('summaryMessage').textContent='';
-   const radios=$('summaryEffortChoices');
-   for(const radio of radios.querySelectorAll('input'))radio.checked=radio.value===String(record.rpe);
-   $('summaryEffortValue').textContent=record.rpe?record.rpe+' / 10 · '+effortLabel(record.rpe):'Selecciona del 1 (muy suave) al 10 (máximo)';
+   if(!isHF)setSummaryEffort(record.rpe??null);
    show('sessionSummary');
   };
   feedback.append(button);
@@ -6445,7 +6455,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.87';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.88';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
