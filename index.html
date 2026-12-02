@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.88</title>
+<!doctype html><html lang="es" data-workout-sharing="hf"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>GG Mobile v3.0.89</title>
 <meta name="apple-mobile-web-app-title" content="HF">
 <link id="homeScreenIcon" rel="apple-touch-icon" sizes="180x180" href="assets/icons/hf-emblem-180.png">
 <script>
@@ -2021,7 +2021,7 @@ html[data-edition="hf"] #accountWall .hf-login-symbol{
  <p id="boardStrengthDate"></p>
  <button id="copyStrengthDraft" type="button" class="alt" aria-pressed="false">Copiar última sesión</button>
  <p id="boardStrengthStatus" role="status"></p>
-</div><div id="workoutSaveFeedback" class="notice hidden" role="status"><strong id="workoutSaveDestination"></strong><span id="workoutSaveSync"></span></div><div id="blocks" class="grid"></div><div id="boardActions" class="buttons"><button id="start">▶ Iniciar entrenamiento</button><button id="resume" class="alt hidden">▶ Continuar sesión</button><button id="edit" class="alt">Editar</button><button id="hfShareWorkout" type="button" class="alt hidden">Compartir entrenamiento</button><button type="button" class="alt tv-toggle" data-tv-toggle aria-pressed="false">Modo TV</button><div id="boardEndActions">
+</div><div id="workoutSaveFeedback" class="notice hidden" role="status"><strong id="workoutSaveDestination"></strong><span id="workoutSaveSync"></span></div><div id="blocks" class="grid"></div><div id="boardActions" class="buttons"><button id="start">▶ Iniciar entrenamiento</button><button id="resume" class="alt hidden">▶ Continuar sesión</button><button id="edit" class="alt">Editar</button><button id="hfShareWorkout" type="button" class="alt hidden">COMPARTIR</button><button type="button" class="alt tv-toggle" data-tv-toggle aria-pressed="false">Modo TV</button><div id="boardEndActions">
  <button id="back" class="alt">Inicio</button>
  <button id="coachClassToggle" class="alt hidden" type="button" aria-controls="coachClassChoice" aria-expanded="false">Dirigir clase</button>
 </div></div>
@@ -4137,7 +4137,7 @@ function renderLibrary(){
  star.onclick=()=>hfToggleFavorite(w.id);
  actions.append(star);
 }
-const more=node('button','⋯','alt');more.type='button';more.setAttribute('aria-label','Opciones de '+w.name);more.setAttribute('aria-expanded','false');const options=node('div','','routine-options hidden');for(const [label,fn] of [['Editar',()=>{if(isActiveRoutine(w.id)){alert('Finaliza la sesión activa antes de editar este entrenamiento.');return}edit(w)}],['Duplicar',()=>duplicateWorkout(w.id)],['Renombrar',()=>renameWorkout(w.id)],...(hfWorkoutSharingEnabled?[['Compartir entrenamiento',()=>shareHFWorkout(w)]]:[]),['Eliminar',()=>deleteWorkout(w.id)]]){const button=node('button',label,label==='Eliminar'?'danger':'alt');button.type='button';button.onclick=()=>{setRoutineMenu(options,false);return fn()};options.append(button)}if(isHF){
+const more=node('button','⋯','alt');more.type='button';more.setAttribute('aria-label','Opciones de '+w.name);more.setAttribute('aria-expanded','false');const options=node('div','','routine-options hidden');for(const [label,fn] of [['Editar',()=>{if(isActiveRoutine(w.id)){alert('Finaliza la sesión activa antes de editar este entrenamiento.');return}edit(w)}],['Duplicar',()=>duplicateWorkout(w.id)],['Renombrar',()=>renameWorkout(w.id)],...(hfWorkoutSharingEnabled?[['COMPARTIR',()=>shareHFWorkout(w)]]:[]),['Eliminar',()=>deleteWorkout(w.id)]]){const button=node('button',label,label==='Eliminar'?'danger':'alt');button.type='button';button.onclick=()=>{setRoutineMenu(options,false);return fn()};options.append(button)}if(isHF){
  const stations=node('button','Adaptar a estaciones','alt');
  stations.type='button';
  stations.onclick=()=>{setRoutineMenu(options,false);void presentSavedHFWorkout(w.id,'stations');};
@@ -6455,7 +6455,7 @@ if(!isHF){
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 }
 setInterval(refreshHeart,3000);
-const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.88';let lastUpdateCheck=0,remoteVersion=null;
+const HF_APP_VERSION='3.0.26', GG_APP_VERSION=isHF?HF_APP_VERSION:'3.0.89';let lastUpdateCheck=0,remoteVersion=null;
 function updateBusy(){return session||view==='coachStations'||view==='editor'||view==='sessionSummary'}
 async function checkForUpdates(force=false){
  if(!navigator.onLine)return;
